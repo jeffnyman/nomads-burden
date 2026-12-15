@@ -1,0 +1,25 @@
+# Unpacked vanilla dumps & temporary build staging
+dumps/
+.build_tmp/
+
+# Local modding binaries & compiled mod output
+tools/
+mod/
+
+# FromSoftware binary archives & map files (keep only text sources in Git)
+*.dcx
+*.bnd
+*.bdt
+*.bhd
+*.emevd
+*.esd
+*.fmg
+*.msb
+*.param
+*.tpf
+*.flver
+
+# Windows & editor clutter
+Thumbs.db
+.DS_Store
+.vscode/
