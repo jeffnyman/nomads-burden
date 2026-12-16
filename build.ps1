@@ -102,7 +102,7 @@ function Copy-Source {
 # the vanilla decompiles under dumps, so none of the game's own scripts have
 # to live in the repo. An event script source is a list of events:
 #   - events 0 and 50 (the two that start everything else) have their lines
-#     added to the end of the vanilla ones;
+#     added to the start of the vanilla ones;
 #   - any other event replaces the vanilla event with the same ID, or is
 #     added if there is none.
 function Merge-EventScript {
@@ -115,9 +115,12 @@ function Merge-EventScript {
         $vm = [regex]::Match($out, '(?ms)^\$Event\(' + $id + ',.*?^\}\);')
         if ($id -eq "0" -or $id -eq "50") {
             if (-not $vm.Success) { throw "Event $id not found in the vanilla script" }
+            # Added lines go first. The vanilla events can end early (common
+            # event 50 does), so anything placed after their last line may never run.
             $first = $m.Value.IndexOf($nl) + 1
             $body  = $m.Value.Substring($first, $m.Value.Length - $first - 3)
-            $new   = $vm.Value.Substring(0, $vm.Value.Length - 3) + $body + "});"
+            $head  = $vm.Value.IndexOf($nl) + 1
+            $new   = $vm.Value.Substring(0, $head) + $body + $vm.Value.Substring($head)
         } elseif ($vm.Success) {
             $new = $m.Value
         } else {
