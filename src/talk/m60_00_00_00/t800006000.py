@@ -243,18 +243,18 @@ def t800006000_x60():
         AddTalkListData(1, 20000010, -1)
         # action:20000011:"Sell"
         AddTalkListData(2, 20000011, -1)
-        # action:28000004:"Talk"
-        AddTalkListDataIf(GetEventFlag(1037429264), 3, 28000004, -1)
-        # action:28000004:"Talk"
-        AddTalkListDataIf(GetEventFlag(1037429265), 3, 28000004, -1)
-        # action:28000004:"Talk"
-        AddTalkListDataIf(GetEventFlag(1037429266), 3, 28000004, -1)
-        # action:28000004:"Talk"
-        AddTalkListDataIf(GetEventFlag(1037429267), 3, 28000004, -1)
+        # action:28000013:"About the burial crow"
+        AddTalkListDataIf(GetEventFlag(1037429264), 3, 28000013, -1)
+        # action:28000008:"About the letter"
+        AddTalkListDataIf(GetEventFlag(1037429265), 3, 28000008, -1)
+        # action:28000009:"About Kalé"
+        AddTalkListDataIf(GetEventFlag(1037429266), 3, 28000009, -1)
+        # action:28000010:"About the cryptogram"
+        AddTalkListDataIf(GetEventFlag(1037429267), 3, 28000010, -1)
         # goods:8156:Burial Crow's Letter
-        # action:23101000:"Deliver the letter"
+        # action:28000000:"Sell the Burial Crow's Letter"
         AddTalkListDataIf(ComparePlayerInventoryNumber(ItemType.Goods, 8156, CompareType.GreaterOrEqual, 1, False),
-                          4, 23101000, -1)
+                          4, 28000000, -1)
         # test-only:begin
         # action:21020005:"Receive equipment of champions"
         AddTalkListDataIf(not GetEventFlag(1037429256), 7, 21020005, -1)

@@ -14,7 +14,7 @@ Working in the game today:
 - His move to the Scenic Isle in Liurnia, with his mule.
 - His Liurnia conversation: the burial crow, the letter, the cryptogram, his roots.
 
-Not there yet: a place to actually find the letter, his own shop stock and menu wording in Liurnia, and everything from Leyndell onward.
+Not there yet: a place to actually find the letter, his own shop stock in Liurnia, and everything from Leyndell onward.
 
 ## What's Recovered and What's Invented
 
@@ -96,6 +96,7 @@ me3 launch --game eldenring --package "$Repo\mod" --savefile NomadsBurden.sl2
 src/
   event/          Event script changes (MattScript). Only the events this mod adds or replaces.
   talk/<map>/     Talk script changes (ESDLang). Only the routines this mod adds or replaces.
+  msg/<family>/   Text changes. Only the entries this mod adds or changes, per message file.
   map/<map>/      Map changes: one XML file per added or changed entity, in WitchyBND's layout.
 docs/             The audit, the design, the decisions, the flags.
 scripts/          One-off helpers from the audit.

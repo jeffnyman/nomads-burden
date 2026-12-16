@@ -75,7 +75,18 @@ That last point is deliberate. It costs me the "We meet again, it's me, Kalé" g
 - The letter. The script takes a Gold-Pickled Fowl Foot as a stand-in. The real item is goods `8156`, whose description reads "A letter affixed to a graveyard crow's leg. Sought after by Kalé." **Recovered** item, **invented** location: it has to be put somewhere in Liurnia, on or near a crow.
 - Where he stands. One hint: a disabled merchant and mule placed in this tile (see the audit). **Inferred** at best.
 - The sign he leaves behind. **Invented.** Probably a readable message where his camp was.
-- Menu labels for the four topics and the hand-in. **Invented** wording, kept as plain as the shipped ones ("About the letter" and so on).
+- Menu labels for the four topics and the hand-in. **Invented** wording, kept as plain as the shipped ones. The developers left the label slots empty or missing, so I filled them:
+
+  | Label | Text | Where it shows |
+  |---|---|---|
+  | `28000013` | About the burial crow | He asks whether you've seen the crow |
+  | `28000008` | About the letter | The cryptogram conversation |
+  | `28000009` | About Kalé | His roots. Same wording as his first topic at Elleh |
+  | `28000010` | About the cryptogram | He says he'll be packing up again |
+  | `28000000` | Sell the Burial Crow's Letter | The hand-in. He buys it, so "sell" |
+  | `28001001` | Sell the Burial Crow's Letter? | The confirmation prompt |
+
+  Both letter items also shipped with an `[ERROR]` prefix on their names, which I've removed.
 
 ### Leyndell (`4707`)
 
