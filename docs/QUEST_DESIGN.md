@@ -87,6 +87,9 @@ That last point is deliberate. It costs me the "We meet again, it's me, Kalé" g
   | `28001001` | Sell the Burial Crow's Letter? | The confirmation prompt |
 
   Both letter items also shipped with an `[ERROR]` prefix on their names, which I've removed.
+- The letter's icon. **Recovered.** Both letter items point at icon `0`, which shows a placeholder. The game still carries an icon no item uses, `3089`: a rolled sheet tied with a cord and two dark feathers, with a matching large picture. Nothing says in so many words that it belongs to this item, but a feathered letter that nothing else claims is hard to read any other way. Both letters now use it.
+- The second line of his thanks. **Recovered.** When you sell him the letter he says "My thanks. I've been wanting to get my hands on this." The next line, "And I was willing to pay whatever was needed. Your reward, as promised." (`800033010`), has a subtitle and a recording but no `TalkParam` row, so it never played. I've added the row (`80003301`). Two other voiced lines without rows, `800051010` and `800058020`, are earlier takes of lines that do have rows, and I've left those out.
+- A map marker. **Invented.** Kalé has no marker at the Church of Elleh in the shipped game, but once he moves there's nothing on the map to say where he went. I've given him one at the Scenic Isle, built like the markers of other characters who move: it shows while he's in his Liurnia stage (`4706`) and you've spoken to him there (`1037429255`), and goes away if he dies (`4703`). `WorldMapPointParam` row `82374210`.
 
 ### Leyndell (`4707`)
 

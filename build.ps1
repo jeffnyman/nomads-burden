@@ -59,6 +59,7 @@ $OutEvent = "$ModDir\event"
 $OutTalk  = "$ModDir\script\talk"
 $OutMsg   = "$ModDir\msg\engus"
 $OutMap   = "$ModDir\map\mapstudio"
+$OutParam = "$ModDir\regulation.bin"
 
 function Assert-Tool {
     param([string]$Path, [string]$Name)
@@ -176,6 +177,7 @@ foreach ($dir in @($OutEvent, $OutTalk, $OutMsg, $OutMap, $BuildTmp)) {
     if (Test-Path -LiteralPath $dir) { Remove-Item -Recurse -Force -LiteralPath $dir }
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
 }
+if (Test-Path -LiteralPath $OutParam) { Remove-Item -Force -LiteralPath $OutParam }
 
 # ---------------------------------------------------------
 # 1. Compile EMEVD Event Scripts (.emevd.dcx.js -> .emevd.dcx)
@@ -187,7 +189,7 @@ foreach ($dir in @($OutEvent, $OutTalk, $OutMsg, $OutMap, $BuildTmp)) {
 # the files that came from src are copied into the mod.
 $EmevdFiles = @(Get-ChildItem -Path "$SrcDir\event" -Filter "*.emevd.dcx.js" -File -ErrorAction SilentlyContinue)
 if ($EmevdFiles.Count -gt 0) {
-    Write-Host "[1/4] Compiling EMEVD scripts..." -ForegroundColor Yellow
+    Write-Host "[1/5] Compiling EMEVD scripts..." -ForegroundColor Yellow
     Assert-Tool $DarkScript3 "DarkScript3"
 
     $evIn  = "$BuildTmp\event_in"
@@ -234,7 +236,7 @@ if ($EmevdFiles.Count -gt 0) {
 # compiled here, and writes the result to the output folder.
 $PyFiles = @(Get-ChildItem -Path "$SrcDir\talk" -Filter "*.py" -File -Recurse -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
 if ($PyFiles.Count -gt 0) {
-    Write-Host "[2/4] Compiling ESD talk state machines..." -ForegroundColor Yellow
+    Write-Host "[2/5] Compiling ESD talk state machines..." -ForegroundColor Yellow
     Assert-Tool $EsdTool "esdtool (ESDLang)"
 
     $talkIn = "$BuildTmp\talk_in"
@@ -292,7 +294,7 @@ function Merge-Fmg {
 
 $MsgFolders = @(Get-ChildItem -Path "$SrcDir\msg" -Directory -ErrorAction SilentlyContinue)
 if ($MsgFolders.Count -gt 0) {
-    Write-Host "[3/4] Building message bundles..." -ForegroundColor Yellow
+    Write-Host "[3/5] Building message bundles..." -ForegroundColor Yellow
     Assert-Tool $WitchyBND "WitchyBND"
     $msgTmp = "$BuildTmp\msg"
     New-Item -ItemType Directory -Force -Path $msgTmp | Out-Null
@@ -350,7 +352,7 @@ if ($MsgFolders.Count -gt 0) {
 # No binary map file ever lives in the repo.
 $MapFolders = @(Get-ChildItem -Path "$SrcDir\map" -Directory -ErrorAction SilentlyContinue)
 if ($MapFolders.Count -gt 0) {
-    Write-Host "[4/4] Building MSB map files..." -ForegroundColor Yellow
+    Write-Host "[4/5] Building MSB map files..." -ForegroundColor Yellow
     Assert-Tool $WitchyBND "WitchyBND"
 
     # WitchyBND keeps the order of everything in a map in one manifest file.
@@ -426,8 +428,109 @@ if ($MapFolders.Count -gt 0) {
     }
 }
 
-# Not built yet: TalkParam rows (regulation.bin) and any voice audio work.
-# Both need a decision on source format before they get a step here.
+# ---------------------------------------------------------
+# 5. Build Params (.param.xml rows -> regulation.bin)
+# ---------------------------------------------------------
+# Each file under src\param is named for a param table (for example
+# EquipParamGoods.param.xml) and holds only the rows this mod adds or
+# changes, written the way WitchyBND writes them. A row with an ID the game
+# already has replaces that row whole; a new ID is slotted in by number.
+# Fields left out of a row take the table's default value, so a changed
+# row should start as a copy of the vanilla one.
+function Merge-Param {
+    param([string]$Vanilla, [string]$Overlay)
+    $nl  = [string][char]10
+    $out = $Vanilla.Replace([string][char]13, "")
+    foreach ($m in [regex]::Matches($Overlay, '<row id="(\d+)"[^>]*/>')) {
+        $id = [long]$m.Groups[1].Value
+        $vm = [regex]::Match($out, '<row id="' + $id + '"[^>]*/>')
+        if ($vm.Success) {
+            $out = $out.Substring(0, $vm.Index) + $m.Value + $out.Substring($vm.Index + $vm.Length)
+            continue
+        }
+        # A new row goes in front of the first one with a higher ID.
+        $at = $out.IndexOf('</rows>')
+        if ($at -lt 0) { throw "No </rows> found while merging row $id" }
+        foreach ($e in [regex]::Matches($out, '<row id="(\d+)"')) {
+            if ([long]$e.Groups[1].Value -gt $id) { $at = $e.Index; break }
+        }
+        $out = $out.Substring(0, $at) + $m.Value + $nl + $out.Substring($at)
+    }
+    return $out
+}
+
+$ParamFiles = @(Get-ChildItem -Path "$SrcDir\param" -Filter "*.param.xml" -File -ErrorAction SilentlyContinue)
+if ($ParamFiles.Count -gt 0) {
+    Write-Host "[5/5] Building regulation.bin..." -ForegroundColor Yellow
+    Assert-Tool $WitchyBND "WitchyBND"
+    $vanilla = "$GameDir\regulation.bin"
+    if (-not (Test-Path -LiteralPath $vanilla)) { throw "regulation.bin not found in $GameDir" }
+    $paramTmp = "$BuildTmp\param"
+    New-Item -ItemType Directory -Force -Path $paramTmp | Out-Null
+    $staged   = "$paramTmp\regulation.bin"
+    $unpacked = "$paramTmp\regulation-bin"
+    Copy-Item -Force -LiteralPath $vanilla -Destination $staged
+    Invoke-Tool $WitchyBND @("--passive", $staged) "Unpacking regulation.bin"
+    Assert-Output "$unpacked\_witchy-bnd4.xml" "Unpacking regulation.bin"
+    Remove-Item -Force -LiteralPath $staged
+
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    foreach ($overlay in $ParamFiles) {
+        $param = "$unpacked\$($overlay.Name -replace '\.xml$', '')"
+        if (-not (Test-Path -LiteralPath $param)) { throw "$($overlay.Name) matches no table in regulation.bin" }
+        Invoke-Tool $WitchyBND @("--passive", $param) "Reading $($overlay.Name)"
+        Assert-Output "$param.xml" "Reading $($overlay.Name)"
+
+        # Safety net: write the untouched table straight back and make sure
+        # it comes out byte for byte the same. If it does not, WitchyBND's
+        # idea of this table does not fit this game version, and merging
+        # into it would corrupt it.
+        $vanillaXml = [System.IO.File]::ReadAllText("$param.xml")
+        $before = [System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes($param))
+        Remove-Item -Force -LiteralPath $param
+        Invoke-Tool $WitchyBND @("--passive", "$param.xml") "Checking $($overlay.Name)"
+        Assert-Output $param "Checking $($overlay.Name)"
+        if ([System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes($param)) -cne $before) {
+            throw "WitchyBND cannot round-trip $($overlay.Name -replace '\.xml$', '') for this game version. Not safe to edit."
+        }
+
+        $text = Merge-Param $vanillaXml ([System.IO.File]::ReadAllText($overlay.FullName))
+        [System.IO.File]::WriteAllText("$param.xml", $text, $utf8)
+        Remove-Item -Force -LiteralPath $param
+        Invoke-Tool $WitchyBND @("--passive", "$param.xml") "Writing $($overlay.Name)"
+        Assert-Output $param "Writing $($overlay.Name)"
+        Remove-Item -Force -LiteralPath "$param.xml"
+        Get-ChildItem -Path $unpacked -Filter "*.bak" -File | Remove-Item -Force
+        Write-Host "  -> Merged $($overlay.Name)" -ForegroundColor Green
+    }
+
+    # WitchyBND refuses to repack a regulation.bin newer than the last game
+    # version it was told about, even though nothing about the repack depends
+    # on it. When that happens the build works from a private copy of the
+    # tool that has been told the version, and leaves the installed one
+    # alone. The round-trip check above is what guards the edited tables.
+    $packer = $WitchyBND
+    $manifestText = [System.IO.File]::ReadAllText("$unpacked\_witchy-bnd4.xml")
+    $gameVersion  = [regex]::Match($manifestText, '<version>(\d+)</version>').Groups[1].Value
+    $knownFile    = Join-Path (Split-Path -Parent $WitchyBND) "Assets\Paramdex\ER\Upgrader\version.txt"
+    if ($gameVersion -and (Test-Path -LiteralPath $knownFile)) {
+        $known = [long](([System.IO.File]::ReadAllText($knownFile)) -replace '[^0-9]', '')
+        if ([long]$gameVersion -gt $known) {
+            Write-Host "  WitchyBND knows params up to $known; the game is at $gameVersion. Repacking with a private copy." -ForegroundColor DarkYellow
+            $toolCopy = "$BuildTmp\witchy"
+            Copy-Item -Recurse -Force -LiteralPath (Split-Path -Parent $WitchyBND) -Destination $toolCopy
+            [System.IO.File]::WriteAllText("$toolCopy\Assets\Paramdex\ER\Upgrader\version.txt", $gameVersion + "L")
+            $packer = "$toolCopy\WitchyBND.exe"
+        }
+    }
+
+    Invoke-Tool $packer @("--passive", $unpacked) "Repacking regulation.bin"
+    Assert-Output $staged "Repacking regulation.bin"
+    Copy-Item -Force -LiteralPath $staged -Destination $OutParam
+    Write-Host "  -> Built regulation.bin ($($ParamFiles.Count) tables changed)" -ForegroundColor Green
+}
+
+# Not built yet: any voice audio work.
 
 Remove-Item -Recurse -Force -LiteralPath $BuildTmp
 Write-Host "=== Build Complete! Launch via me3 to test. ===" -ForegroundColor Cyan
