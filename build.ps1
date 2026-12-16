@@ -259,37 +259,81 @@ if ($PyFiles.Count -gt 0) {
 }
 
 # ---------------------------------------------------------
-# 3. Repack Text / Subtitles (.fmg.xml -> .fmg -> .msgbnd.dcx)
+# 3. Build Text (.fmg.xml entries -> .msgbnd.dcx)
 # ---------------------------------------------------------
-# Each folder under src\msg is one unpacked message bundle, exactly as
-# WitchyBND left it. Repacking is two passes: every .fmg.xml back to .fmg,
-# then the folder back to a bundle.
+# Each folder under src\msg is named for a family of message bundles ("menu",
+# "item"). Each .fmg.xml in it holds only the entries this mod adds or
+# changes. The game ships every family three times over (base and one per
+# expansion), and the later bundles repeat the base files, so the entries
+# are merged into every bundle of the family that carries that file.
+function Merge-Fmg {
+    param([string]$Vanilla, [string]$Overlay)
+    $nl  = [string][char]10
+    $out = $Vanilla.Replace([string][char]13, "")
+    foreach ($m in [regex]::Matches($Overlay, '(?s)<text id="(\d+)">.*?</text>')) {
+        $id = [long]$m.Groups[1].Value
+        $vm = [regex]::Match($out, '(?s)<text id="' + $id + '">.*?</text>')
+        if ($vm.Success) {
+            $out = $out.Substring(0, $vm.Index) + $m.Value + $out.Substring($vm.Index + $vm.Length)
+            continue
+        }
+        # A new entry goes in front of the first one with a higher ID.
+        $at = $out.IndexOf('</entries>')
+        foreach ($e in [regex]::Matches($out, '<text id="(\d+)">')) {
+            if ([long]$e.Groups[1].Value -gt $id) { $at = $e.Index; break }
+        }
+        $out = $out.Substring(0, $at) + $m.Value + $nl + $out.Substring($at)
+    }
+    return $out
+}
+
 $MsgFolders = @(Get-ChildItem -Path "$SrcDir\msg" -Directory -ErrorAction SilentlyContinue)
 if ($MsgFolders.Count -gt 0) {
-    Write-Host "[3/4] Repacking FMG message binders..." -ForegroundColor Yellow
+    Write-Host "[3/4] Building message bundles..." -ForegroundColor Yellow
     Assert-Tool $WitchyBND "WitchyBND"
+    $msgTmp = "$BuildTmp\msg"
+    New-Item -ItemType Directory -Force -Path $msgTmp | Out-Null
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
     foreach ($folder in $MsgFolders) {
-        $stageFolder = "$BuildTmp\$($folder.Name)"
-        Copy-Item -Recurse -Force -LiteralPath $folder.FullName -Destination $stageFolder
+        $overlays = @(Get-ChildItem -Path $folder.FullName -Filter "*.fmg.xml" -File)
+        $bundles  = @(Get-ChildItem -Path "$GameDir\msg\engus" -Filter "$($folder.Name)*.msgbnd.dcx" -File -ErrorAction SilentlyContinue)
+        if ($bundles.Count -eq 0) { throw "No $($folder.Name)*.msgbnd.dcx bundles in $GameDir\msg\engus. Unpack msg with UXM first." }
+        $used = @{}
+        foreach ($bundle in $bundles) {
+            $staged = "$msgTmp\$($bundle.Name)"
+            Copy-Item -Force -LiteralPath $bundle.FullName -Destination $staged
+            # --passive keeps WitchyBND from waiting on a key press.
+            Invoke-Tool $WitchyBND @("--passive", $staged) "Unpacking $($bundle.Name)"
+            $unpacked = "$msgTmp\$($bundle.Name -replace '\.', '-')"
+            Assert-Output "$unpacked\_witchy-bnd4.xml" "Unpacking $($bundle.Name)"
+            Remove-Item -Force -LiteralPath $staged
 
-        # --passive keeps WitchyBND from waiting on a key press. Without it,
-        # a run with no console attached crashes at the final prompt.
-        # TODO: confirm how the repack treats the leftover .fmg.xml files.
-        foreach ($fmgXml in @(Get-ChildItem -Path $stageFolder -Filter "*.fmg.xml" -File -Recurse)) {
-            Invoke-Tool $WitchyBND @("--passive", $fmgXml.FullName) "Serializing $($fmgXml.Name)"
+            $merged = 0
+            foreach ($overlay in $overlays) {
+                $fmg = "$unpacked\$($overlay.Name -replace '\.xml$', '')"
+                if (-not (Test-Path -LiteralPath $fmg)) { continue }
+                Invoke-Tool $WitchyBND @("--passive", $fmg) "Reading $($overlay.Name)"
+                Assert-Output "$fmg.xml" "Reading $($overlay.Name)"
+                $text = Merge-Fmg ([System.IO.File]::ReadAllText("$fmg.xml")) ([System.IO.File]::ReadAllText($overlay.FullName))
+                [System.IO.File]::WriteAllText("$fmg.xml", $text, $utf8)
+                Remove-Item -Force -LiteralPath $fmg
+                Invoke-Tool $WitchyBND @("--passive", "$fmg.xml") "Writing $($overlay.Name)"
+                Assert-Output $fmg "Writing $($overlay.Name)"
+                Remove-Item -Force -LiteralPath "$fmg.xml"
+                Get-ChildItem -Path $unpacked -Filter "*.bak" -File | Remove-Item -Force
+                $used[$overlay.Name] = $true
+                $merged++
+            }
+            if ($merged -eq 0) { continue }
+
+            Invoke-Tool $WitchyBND @("--passive", $unpacked) "Repacking $($bundle.Name)"
+            Assert-Output $staged "Repacking $($bundle.Name)"
+            Copy-Item -Force -LiteralPath $staged -Destination "$OutMsg\$($bundle.Name)"
+            Write-Host "  -> Built $($bundle.Name) ($merged files changed)" -ForegroundColor Green
         }
-
-        $before = @(Get-ChildItem -Path $BuildTmp -File | ForEach-Object { $_.FullName })
-        Invoke-Tool $WitchyBND @("--passive", $stageFolder) "Repacking $($folder.Name)"
-        $packed = @(Get-ChildItem -Path $BuildTmp -File | Where-Object { $before -notcontains $_.FullName })
-
-        # Find the bundle by what appeared, not by guessing its name. The
-        # unpacked folder name does not match the packed file name.
-        if ($packed.Count -ne 1) {
-            throw "Repacking $($folder.Name) produced $($packed.Count) files in $BuildTmp, expected exactly 1"
+        foreach ($overlay in $overlays) {
+            if (-not $used.ContainsKey($overlay.Name)) { throw "$($overlay.Name) matched no file in any $($folder.Name) bundle" }
         }
-        Copy-Item -Force -LiteralPath $packed[0].FullName -Destination "$OutMsg\$($packed[0].Name)"
-        Write-Host "  -> Built $($packed[0].Name)" -ForegroundColor Green
     }
 }
 
