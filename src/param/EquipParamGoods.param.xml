@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<param>
+<rows>
+<row id="8156" paramdexName="Burial Crow's Letter" refId_default="-1" sortId="0" yesNoDialogMessageId="-1" iconId="3089" maxNum="1" goodsType="1" refCategory="0" goodsUseAnim="0" opmeMenuType="0" enable_live="0" enable_gray="0" enable_white="0" enable_black="0" enable_multi="0" isEquip="0" isConsume="0" isDiscard="0" isDeposit="0" isRemoveItem_forGameClear="1" isUseMultiPlayPreparation="0" maxRepositoryNum="1" sortGroupId="255" rarity="1" useLimitSummonBuddy="0" consumeMP="0" reinforceGoodsId="-1" reinforceMaterialId="-1" reinforcePrice="0" itemGetTutorialFlagId="0" />
+<row id="8181" paramdexName="Burial Crow's Letter" refId_default="-1" sortId="0" yesNoDialogMessageId="-1" iconId="3089" maxNum="1" goodsType="12" refCategory="0" goodsUseAnim="0" opmeMenuType="0" enable_live="0" enable_gray="0" enable_white="0" enable_black="0" enable_multi="0" isEquip="0" isConsume="0" isDiscard="0" isDeposit="0" isRemoveItem_forGameClear="1" isUseMultiPlayPreparation="0" maxRepositoryNum="1" sortGroupId="255" rarity="1" useLimitSummonBuddy="0" consumeMP="0" reinforceGoodsId="-1" reinforceMaterialId="-1" reinforcePrice="0" itemGetTutorialFlagId="0" />
+</rows>
+</param>
