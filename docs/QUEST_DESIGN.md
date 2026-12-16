@@ -1,0 +1,177 @@
+# Quest Design: Kalé's Stages and What Moves Him
+
+The [audit](AUDIT.md) established that Kalé's cut quest survives as assets and unreachable logic. This document is the next step: the exact sequence of stages, what moves him from one to the next, and which parts of that are FromSoftware's and which are mine.
+
+That last distinction is the whole point of the project, so every claim below carries one of three labels:
+
+- **Recovered** means the shipped game's code or data says so. I can point at the line.
+- **Inferred** means the evidence points one way and I'm following it, but nothing states it outright.
+- **Invented** means nothing survives and I had to decide. These are the places where this stops being a restoration, so I've kept them as few and as small as I can.
+
+Routine names like `x44` are from the live talk script, `t800006000`. Flag details are in [EVENT_FLAGS.md](EVENT_FLAGS.md).
+
+## The Stages
+
+| Stage flag | Where Kalé is | Talk routine | Label |
+|---|---|---|---|
+| `4705` | Church of Elleh | `x43` | Recovered. This is the shipped game |
+| `4706` | Liurnia, Scenic Isle and Laskyar Ruins tile | `x44` | Dialogue recovered, flag number inferred |
+| `4707` | Leyndell | `x45` | Recovered. The Leyndell event waits on this flag |
+| `4708` | Shunning-Grounds, the reunion | `x46` | Dialogue recovered, flag number inferred |
+| `4709` | Shunning-Grounds, praying to the Three Fingers | `x76` | Recovered. The prayer routine checks this flag |
+| `4710` | Shunning-Grounds, dying | `x47` | Dialogue recovered, flag number inferred |
+| `4717` | Church of Elleh, asleep during Ranni's visit | none | Recovered. Untouched by this mod |
+
+Why I trust the inferred numbers: the conversation routine `x37` has exactly four unused states after the Elleh one, and they call `x44`, `x45`, `x46`, and `x47` in that order. Four talking stages, four free flags if you skip `4709`. And `4709` is the one stage with no conversation at all: the routine that offers the "Talk" prompt (`x42`) drops the prompt while `4709` is on and runs the prayer instead. The Shunning-Grounds events check `4708` to `4710` as a group, and the Agheel Lake leftovers check `4705` to `4707` as a group. Everything lines up, but only `4705`, `4707`, and `4709` are pinned down by code that names them alone.
+
+The developers' pattern for changing stage is consistent across the game, and I'm keeping it. An event or a conversation sets a "request" flag, then turns on `4718`. That wakes `common` event `4719`, which is the only thing allowed to change the stage flags. It also runs whenever the game loads or you rest at a site of grace. The practical effect is that Kalé never vanishes in front of you. He's simply somewhere else the next time the world reloads.
+
+## Stage by Stage
+
+### Church of Elleh (`4705`)
+
+**Recovered.** Everything he does today: the shop, the three "About Kalé" topics, the Crafting Kit recommendation, the Mistwood howling and Blaidd topics, and the Finger Snap.
+
+**Recovered but unwired.** Three conversations with full voice and no script reference clearly belong here:
+
+- 800013 and 800014: "Have you heard of the Great Caravan?" followed by "...I see, more's the pity. Well, even we had a place to call home, once."
+- 800011: "I suppose I shouldn't keep this from you. I'm thinking of moving elsewhere for a time. ... I've done all I can here, in search of the Great Caravan."
+
+**How he leaves: invented, guided by two hints.** No trigger survives. What does survive:
+
+- In Liurnia he greets you one of two ways. If you'd shopped with him three times at Elleh: "I knew leaving the sign would be worth the trouble." Otherwise: "We meet again, I see. It's me, Kalé." So he was meant to leave whether or not you'd gotten to know him, and to leave a sign behind when he did.
+- The one stage exit whose gate survives (leaving Liurnia, below) is tied to map discovery, not to a boss.
+
+My proposal:
+
+1. Once you've heard all three "About Kalé" topics, the menu offers the Great Caravan conversation (800013, then 800014).
+2. Once you've heard that and have discovered Liurnia, the menu offers the departure notice (800011). I'll use a map discovery flag for this, the same kind of gate the developers used, and pick the exact one during implementation.
+3. Hearing the notice sets a request flag. On the next reload, event `4719` moves him to `4706`.
+4. If you never talk to him about himself, he never leaves. A player who ignores the quest sees no change from the shipped game.
+
+That last point is deliberate. It costs me the "We meet again, it's me, Kalé" greeting in most playthroughs, since a player who heard three topics has usually shopped with him too. I think that's the right trade. The alternative is Kalé disappearing from the first church in the game for players who never asked.
+
+**Not losing anything when he goes.** His Elleh shop has the Crafting Kit and other early staples, and he's how you meet Blaidd.
+
+- His later shops should be his own, starting from his Elleh stock, so nothing becomes unbuyable. This also settles the shop question from the audit: the rows his cut stages point at now belong to two other merchants, and sharing them would hand him their inventory. **Invented**, and it means new shop rows.
+- Before he announces he's leaving, if you don't have the Finger Snap yet, he gives it to you with conversation 800016: "Oh, by the way. There's someone you should meet. If you happen to hear a wolf's howl, make this signal under the source." It's voiced, unreferenced, and reads like it was recorded for exactly this. **Inferred.**
+- Ranni's visit puts Kalé to sleep only when he's at Elleh. If he's gone, she simply appears without him. I expect that to work untouched, and it's on the test list.
+
+### Liurnia (`4706`)
+
+**Recovered.** The whole conversation tree in `x44`:
+
+1. A greeting for the new location, then the normal shop.
+2. He asks whether you've seen a burial crow with a letter on its claw, and offers to buy it.
+3. With the letter in hand, a menu entry lets you sell it to him for 2,000 runes.
+4. On a later visit, he tells you it holds "a cryptogram of my people" from wherever the Great Caravan went.
+5. Then the conversation about wanting to know his roots.
+6. Then, only after you've discovered the Academy of Raya Lucaria on the map: "Once I decipher that cryptogram, I'll be packing up shop again. Don't worry, I'll leave a sign that shows where I've gone."
+
+**How he leaves: inferred.** That last conversation sets flag `1037429263`, and nothing in the game reads it. A flag set at the exact moment he says he's leaving, read by nothing, is a trigger with its other half deleted. I'll have event `4719` move him to `4707` when it's on.
+
+**Needs building.**
+
+- The letter. The script takes a Gold-Pickled Fowl Foot as a stand-in. The real item is goods `8156`, whose description reads "A letter affixed to a graveyard crow's leg. Sought after by Kalé." **Recovered** item, **invented** location: it has to be put somewhere in Liurnia, on or near a crow.
+- Where he stands. One hint: a disabled merchant and mule placed in this tile (see the audit). **Inferred** at best.
+- The sign he leaves behind. **Invented.** Probably a readable message where his camp was.
+- Menu labels for the four topics and the hand-in. **Invented** wording, kept as plain as the shipped ones ("About the letter" and so on).
+
+### Leyndell (`4707`)
+
+**Recovered.** Event `11003725` in the Leyndell script shows him while `4707` is on and is still started every time the map loads. The conversation tree in `x45`:
+
+1. Greeting: "I knew leaving the sign would be worth the trouble. The shop is all set up."
+2. "About the cryptogram from the letter... I think it's pointing here, underneath the capital. But I'm perplexed as to the path to take down there."
+3. With the second letter in hand, you give it to him for another 2,000 runes. He asks: "Where...did you find this letter?" You have exactly one answer available.
+4. "I can't imagine how it ended up there... But the well might just lead under the capital." He gives you a gift and hopes you'll join him at the Great Caravan.
+
+**How he leaves: inferred from recovered code.** The Shunning-Grounds script has an event named "reunion under the royal capital, real-time transition" (`35003713`). It takes three flags: if the second is on, it sets the first, wakes event `4719`, and sets the third. Its arguments are gone because nothing starts it. The only flag that fits the second slot is `11009307`, set when the well conversation ends. So: once he's told you he's heading down the well, he's there the next time you enter the Shunning-Grounds.
+
+**Needs building.**
+
+- The second letter, goods `8181`: "A letter written about the caravans. It seems to have been sent from the capital underground." His reaction puts it at a well. **Recovered** item, **inferred** location: the well in Leyndell that leads down to the Shunning-Grounds.
+- Your one answer to his question, which has no text. Given the above, something like "At the well." **Invented** wording.
+- The gift. The script awards a Glowstone, which can't be what "not from my usual stock, but something rather more special" was meant to be. **Invented**, and still open.
+- Where he stands. No hint survives.
+
+### Shunning-Grounds: The Reunion (`4708`)
+
+**Recovered.** The conversation in `x46` has two versions.
+
+If you don't carry the Frenzied Flame, each time you talk to him you get the next of these: the buried-clan speech ("Did you see? What they did to my ancestors? The whole clan, buried alive."), then "we won't be trading any longer... I don't want anything to do with you Tarnished lot any more," then an apology for getting you into this, and from then on a short refusal.
+
+If you already carry it: "Wait, what's that? That burn... You've inherited the flame of frenzy! Oh, that's it... That's what I need..."
+
+There's no shop in this stage. That's the developers' choice, and it's the emotional turn of the quest, so it stays.
+
+**How he leaves: recovered.** Event `35003714`, "in front of the Three Fingers, real-time transition," still has its logic. When you enter a particular area after hearing either the buried-clan speech or the flame reaction, it sets a request flag (`35009261`) and wakes event `4719`. The area itself is the lost argument.
+
+**Needs building.** His position, and that trigger area. His first line assumes you've both seen the buried merchants, so he belongs at or past that chamber. **Inferred.**
+
+### Shunning-Grounds: Praying (`4709`)
+
+**Recovered.** He can't be spoken to. Within about ten meters he recites the prayer (conversation 800070), repeating roughly every 35 seconds: "O Three Fingers, throw wide the door. Please, bestow unto me the yellow flame of chaos."
+
+The developers' name for this state is "in front of the Three Fingers," so he's at the door.
+
+**How he leaves: invented.** Nothing survives. My proposal is the smallest thing that works: once you've been close enough to hear the prayer, he's in the next state after a reload. You hear him ask for the flame, and when you come back, he's had his answer.
+
+One thing to check in testing: Hyetta ends her own quest at that same door.
+
+### Shunning-Grounds: Dying (`4710`)
+
+**Recovered.** The conversation in `x47`, again in two versions.
+
+If you don't carry the flame: "The frenzied flame...burned me... I was not... a suitable home." He doesn't recognize you ("Unknown warrior...") and passes on the instructions for reaching the Three Fingers himself: "Divest yourself of everything, and head to the door."
+
+If you do carry it, the script plays a stand-in line from the Church of Elleh. Conversation 800072 is unreferenced, opens the same way, and ends "Dear Lord, Lord of Chaos... Melt away the curses, suffering, and despair." He's speaking to you as the Lord of Frenzied Flame. That's the line that goes here. **Inferred.**
+
+**How it ends: inferred from recovered code.** Both versions set flag `35009270` when he finishes speaking, and nothing reads it. Event `35003715`, "death execution," waits on a flag argument and then kills its character two seconds later. Those two halves fit together.
+
+## The Whole Thing in One Table
+
+| Move | Trigger | Label |
+|---|---|---|
+| Elleh to Liurnia | You hear the departure notice (800011), offered after the Great Caravan conversation and discovering Liurnia | Invented |
+| Liurnia to Leyndell | You hear "I'll be packing up shop again," offered after discovering the Academy of Raya Lucaria. Sets `1037429263` | Gate recovered, link inferred |
+| Leyndell to the reunion | You enter the Shunning-Grounds after the well conversation (`11009307`), through event `35003713` | Event recovered, arguments inferred |
+| Reunion to praying | You enter the area by the Three Fingers after his speech, through event `35003714` | Recovered, apart from the area |
+| Praying to dying | You've heard the prayer, then the world reloads | Invented |
+| Dying to dead | He finishes speaking (`35009270`), through event `35003715` | Event recovered, arguments inferred |
+
+Two inventions in six moves. I can live with that.
+
+## What Can Go Wrong
+
+- **You attack or kill him.** His hostile and dead states (`4700` to `4703`) are shared across every stage, and the standard handlers for them are already running in Leyndell for a character that doesn't exist. Liurnia and the Shunning-Grounds need the same handlers started.
+- **You never find a letter.** He stays where he is and keeps trading. Nothing breaks.
+- **You take the Frenzied Flame early.** Covered by the developers: both Shunning-Grounds conversations have a version for it.
+- **You burn the Erdtree while he's in Leyndell.** The capital he's standing in is replaced by a different map. If he's already told you about the well, the move to the Shunning-Grounds still works, because that trigger lives down there. If he hasn't, he's stranded. This one is open.
+- **You're past all of this on an existing save.** A mid-game save still has him at Elleh with every topic available, so the quest starts normally. Worth testing, not worth designing around.
+
+## What This Adds to the Game
+
+A running list, so the scope is honest. No flag numbers yet. I still have to confirm which ranges the game saves before I allocate any.
+
+| New thing | Why |
+|---|---|
+| A flag for "heard the Great Caravan conversation" | Orders the two new Elleh topics |
+| A flag for "heard the departure notice" | The Elleh exit |
+| A request flag for the reunion | First argument of event `35003713` |
+| A flag for "heard the prayer" | The praying exit. The existing `35002710` resets on reload |
+| Shop rows for Liurnia and Leyndell | So Kalé keeps his own stock |
+| Two letters placed in the world | Goods `8156` and `8181`, with their names repaired |
+| Three `TalkParam` rows | The voiced lines that have none |
+| Eleven menu labels | Six blank, five missing |
+| Five characters and two mules, at most | Liurnia, Leyndell, and the three Shunning-Grounds states |
+
+Everything else is reconnecting what's already there.
+
+## Decisions Still Open
+
+1. **The Elleh exit.** Is "only if you asked about him, and only after you've reached Liurnia" the right rule?
+2. **The praying exit.** Reload after hearing the prayer, or something tied to you taking the flame yourself?
+3. **The gift.** What replaces the Glowstone.
+4. **The burned capital.** What happens to a Kalé left in Leyndell.
+5. **Positions.** Where he stands in all three places, and where the two letters are. That's the next milestone, and it needs eyes on the game.
