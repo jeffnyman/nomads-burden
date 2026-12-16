@@ -15,11 +15,17 @@
 
 .EXAMPLE
     .\build.ps1 -GameDir "D:\Games\ELDEN RING\Game" -ToolsDir "D:\ModTools"
+
+.EXAMPLE
+    .\build.ps1 -Test
+
+    Keeps the test-only helpers in the build. See Copy-Source below.
 #>
 
 param(
     [string]$GameDir  = $(if ($env:ER_GAME_DIR)  { $env:ER_GAME_DIR }  else { "F:\Apps\Steam\steamapps\common\ELDEN RING\Game" }),
-    [string]$ToolsDir = $(if ($env:ER_TOOLS_DIR) { $env:ER_TOOLS_DIR } else { "F:\Apps\nomad-tools" })
+    [string]$ToolsDir = $(if ($env:ER_TOOLS_DIR) { $env:ER_TOOLS_DIR } else { "F:\Apps\nomad-tools" }),
+    [switch]$Test
 )
 
 $ErrorActionPreference = "Stop"
@@ -78,7 +84,85 @@ function Assert-Output {
     }
 }
 
+# Script sources can carry test-only helpers: shortcuts that make a quest
+# stage reachable without playing up to it. They sit between two comment
+# lines, "test-only:begin" and "test-only:end", and are cut out here unless
+# -Test is given, so a normal build never ships them.
+function Copy-Source {
+    param([string]$From, [string]$To)
+    $text = [System.IO.File]::ReadAllText($From)
+    if (-not $Test) {
+        $text = [regex]::Replace($text, '(?ms)^[ \t]*(//|#) test-only:begin.*?^[ \t]*(//|#) test-only:end[^\n]*\n?', '')
+    }
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $To) | Out-Null
+    [System.IO.File]::WriteAllText($To, $text, (New-Object System.Text.UTF8Encoding($false)))
+}
+
+# Event and talk sources hold only what this mod changes. The rest comes from
+# the vanilla decompiles under dumps, so none of the game's own scripts have
+# to live in the repo. An event script source is a list of events:
+#   - events 0 and 50 (the two that start everything else) have their lines
+#     added to the end of the vanilla ones;
+#   - any other event replaces the vanilla event with the same ID, or is
+#     added if there is none.
+function Merge-EventScript {
+    param([string]$Vanilla, [string]$Overlay)
+    $nl  = [string][char]10
+    $out = $Vanilla.Replace([string][char]13, "")
+    $Overlay = $Overlay.Replace([string][char]13, "")
+    foreach ($m in [regex]::Matches($Overlay, '(?ms)^\$Event\((\d+),.*?^\}\);')) {
+        $id = $m.Groups[1].Value
+        $vm = [regex]::Match($out, '(?ms)^\$Event\(' + $id + ',.*?^\}\);')
+        if ($id -eq "0" -or $id -eq "50") {
+            if (-not $vm.Success) { throw "Event $id not found in the vanilla script" }
+            $first = $m.Value.IndexOf($nl) + 1
+            $body  = $m.Value.Substring($first, $m.Value.Length - $first - 3)
+            $new   = $vm.Value.Substring(0, $vm.Value.Length - 3) + $body + "});"
+        } elseif ($vm.Success) {
+            $new = $m.Value
+        } else {
+            $out = $out.TrimEnd() + $nl + $nl + $m.Value + $nl
+            continue
+        }
+        $out = $out.Substring(0, $vm.Index) + $new + $out.Substring($vm.Index + $vm.Length)
+    }
+    return $out
+}
+
+# A talk script source is a list of routines. Each one replaces the vanilla
+# routine with the same name, or is added if there is none.
+function Merge-TalkScript {
+    param([string]$Vanilla, [string]$Overlay)
+    $nl  = [string][char]10
+    $out = $Vanilla.Replace([string][char]13, "")
+    $Overlay = $Overlay.Replace([string][char]13, "")
+    foreach ($m in [regex]::Matches($Overlay, '(?ms)^def (\w+)\(.*?(?=^def |\z)')) {
+        $vm = [regex]::Match($out, '(?ms)^def ' + $m.Groups[1].Value + '\(.*?(?=^def |\z)')
+        $new = $m.Value.TrimEnd() + $nl + $nl + $nl
+        if ($vm.Success) {
+            $out = $out.Substring(0, $vm.Index) + $new + $out.Substring($vm.Index + $vm.Length)
+        } else {
+            $out = $out.TrimEnd() + $nl + $nl + $nl + $new
+        }
+    }
+    return $out
+}
+
+function Merge-Source {
+    # Strips test-only blocks from a staged source, then merges it into its
+    # vanilla decompile in place.
+    param([string]$Staged, [string]$VanillaPath, [string]$Kind)
+    if (-not (Test-Path -LiteralPath $VanillaPath)) {
+        throw "The vanilla decompile $VanillaPath is needed to build $(Split-Path -Leaf $Staged). Create the dumps first."
+    }
+    $vanilla = [System.IO.File]::ReadAllText($VanillaPath)
+    $overlay = [System.IO.File]::ReadAllText($Staged)
+    $merged  = if ($Kind -eq "event") { Merge-EventScript $vanilla $overlay } else { Merge-TalkScript $vanilla $overlay }
+    [System.IO.File]::WriteAllText($Staged, $merged, (New-Object System.Text.UTF8Encoding($false)))
+}
+
 Write-Host "=== Building Nomad's Burden ===" -ForegroundColor Cyan
+if ($Test) { Write-Host "Test build: test-only helpers are included." -ForegroundColor Magenta }
 
 if (-not (Test-Path -LiteralPath "$GameDir\eldenring.exe")) {
     throw "eldenring.exe not found in $GameDir. Pass -GameDir or set ER_GAME_DIR."
@@ -106,7 +190,10 @@ if ($EmevdFiles.Count -gt 0) {
     $evIn  = "$BuildTmp\event_in"
     $evOut = "$BuildTmp\event_out"
     New-Item -ItemType Directory -Force -Path $evIn, $evOut | Out-Null
-    $EmevdFiles | Copy-Item -Destination $evIn
+    foreach ($file in $EmevdFiles) {
+        Copy-Source $file.FullName "$evIn\$($file.Name)"
+        Merge-Source "$evIn\$($file.Name)" "$PSScriptRoot\dumps\event\$($file.Name)" "event"
+    }
 
     $linked = "common_func.emevd.dcx.js"
     if (-not (Test-Path -LiteralPath "$evIn\$linked")) {
@@ -147,12 +234,20 @@ if ($PyFiles.Count -gt 0) {
     Write-Host "[2/4] Compiling ESD talk state machines..." -ForegroundColor Yellow
     Assert-Tool $EsdTool "esdtool (ESDLang)"
 
+    $talkIn = "$BuildTmp\talk_in"
+    $StagedPy = @(foreach ($py in $PyFiles) {
+        $dest = Join-Path $talkIn $py.Substring("$SrcDir\talk\".Length)
+        Copy-Source $py $dest
+        Merge-Source $dest "$PSScriptRoot\dumps\talk\py\$(Split-Path -Leaf $py)" "talk"
+        $dest
+    })
+
     # esdtool insists on running from its own folder (it looks for .\dist),
     # and it targets .NET 6. Rolling forward lets it run on a newer runtime.
     $env:DOTNET_ROLL_FORWARD = "LatestMajor"
     Push-Location (Split-Path -Parent $EsdTool)
     try {
-        $esdArgs = @("-er", "-basedir", $GameDir, "-i") + $PyFiles + @("-writebnd", $OutTalk)
+        $esdArgs = @("-er", "-basedir", $GameDir, "-i") + $StagedPy + @("-writebnd", $OutTalk)
         Invoke-Tool $EsdTool $esdArgs "Compiling talk scripts"
     } finally {
         Pop-Location
@@ -288,4 +383,4 @@ if ($MapFolders.Count -gt 0) {
 # Both need a decision on source format before they get a step here.
 
 Remove-Item -Recurse -Force -LiteralPath $BuildTmp
-Write-Host "=== Build Complete! Launch via Mod Engine to test. ===" -ForegroundColor Cyan
+Write-Host "=== Build Complete! Launch via me3 to test. ===" -ForegroundColor Cyan
