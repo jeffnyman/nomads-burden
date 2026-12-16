@@ -114,33 +114,38 @@ This is where it got interesting. Kalé has three talk scripts:
 
 The three are nearly identical, about 1,640 lines each once decompiled. The two orphans existing at all, in exactly the two maps the cut story goes to, is a strong hint about where he was meant to stand.
 
-Inside each script, the top-level routine checks one flag (`4705`) and runs the Church of Elleh conversation. Right after it sit four more branches that esdtool marks as "Unused": states that exist in the machine but that nothing transitions into. Each one is a complete stage, with greetings, a shop menu, topic tracking, and farewells:
+A note on routine names before I use them: esdtool numbers the routines in each script by itself, and it numbered the copies differently. The names below are the ones in the live script, `t800006000` (`t800001100` matches it). In `t800003500` the same routines are numbered 37 lower, so the live script's `x44` is `x7` over there.
+
+Inside each script, the top-level conversation routine (`x37`) checks one flag (`4705`) and runs the Church of Elleh conversation. Right after it sit four more branches that esdtool marks as "Unused": states that exist in the machine but that nothing transitions into. Each one is a complete stage, with greetings, a shop menu, topic tracking, and farewells:
 
 | Branch | Stage | What's in it |
 |---|---|---|
-| `x7` | Liurnia | Greeting for a new location, the burial crow request, selling him the letter for 2,000 runes, the cryptogram and "my roots" conversations, and "I'll be packing up shop again" |
-| `x8` | Leyndell | Greeting, the cryptogram pointing under the capital, a second letter hand-in, the well conversation, and a gift |
-| `x9` | Shunning-Grounds | The buried-clan speech and the refusal to trade, or, if you already carry the Frenzied Flame, his reaction to that |
-| `x10` | Shunning-Grounds | His dying lines |
+| `x44` | Liurnia | Greeting for a new location, the burial crow request, selling him the letter for 2,000 runes, the cryptogram and "my roots" conversations, and "I'll be packing up shop again" |
+| `x45` | Leyndell | Greeting, the cryptogram pointing under the capital, a second letter hand-in, the well conversation, and a gift |
+| `x46` | Shunning-Grounds | The buried-clan speech and the refusal to trade, or, if you already carry the Frenzied Flame, his reaction to that |
+| `x47` | Shunning-Grounds | His dying lines |
 
-A separate routine (`x39`) plays the Three Fingers prayer on a loop whenever you come within range of him, and it's tied to stage flag `4709`.
+A separate routine (`x76`) plays the Three Fingers prayer on a loop whenever you come within range of him, and it's tied to stage flag `4709`.
 
 How do I know the Liurnia stage is Liurnia? The flags it uses are all in the `1037429xxx` range. Flag numbers for the overworld encode the map tile, and `m60_37_42_00` is "Liurnia of the Lakes - Scenic Isle, Laskyar Ruins" in DarkScript3's map name list. The same logic puts the `11009xxx` flags in Leyndell and the `35009xxx` flags in the Shunning-Grounds.
 
 The developers left some scaffolding in place, which tells me these stages were cut before they were finished:
 
-- **Stand-in items.** The Liurnia letter hand-in takes a Gold-Pickled Fowl Foot from you. The Leyndell one takes an Exalted Flesh. The real item, "Burial Crow's Letter," exists as goods `8156` and `8181` (the second has a description: "A letter written about the caravans"), but both names carry an `[ERROR]` prefix and nothing hands them out.
-- **Blank menu labels.** The talk-menu entries for the cut topics (`28000008` through `28000013`) are empty strings.
+- **Stand-in items.** The Liurnia letter hand-in takes a Gold-Pickled Fowl Foot from you. The Leyndell one takes an Exalted Flesh. The real item, "Burial Crow's Letter," exists as goods `8156` and `8181`, and each has its own description. `8156` is "A letter affixed to a graveyard crow's leg. Sought after by Kalé." `8181` is "A letter written about the caravans. It seems to have been sent from the capital underground." That's one letter per hand-in. Both names carry an `[ERROR]` prefix and nothing hands them out.
+- **Blank menu labels.** The talk-menu entries for the cut topics (`28000008` through `28000013`) are empty strings. Five more labels the scripts ask for don't exist at all: `28000000` and `28000001` (the two "hand over the letter" menu entries), `28001001` and `28001002` (their confirmation prompts), and `28001003` (your one possible answer to "Where...did you find this letter?").
+- **A stand-in line.** If you already carry the Frenzied Flame when Kalé is dying, the script plays his Mistwood wolf line from the Church of Elleh. The unreferenced conversation 800072 ("Dear Lord, Lord of Chaos...") is the obvious fit for that slot.
 - **A placeholder gift.** "It's not from my usual stock, but something rather more special" awards item lot `100420`, which is a Glowstone.
 - **Borrowed shops.** The Liurnia stage opens shop rows `100625` to `100649` and the Leyndell stage opens `100650` to `100674`. In the shipped game those rows belong to the Liurnia merchant and the Weeping Peninsula isolated merchant.
 
-Five conversations are referenced by no script at all: 800011, 800013, 800014, 800016, and 800072. The first three are Kalé announcing he's leaving Elleh and bringing up the Great Caravan, which is exactly the setup the rest of the quest needs.
+Five conversations are referenced by no script at all: 800011, 800013, 800014, 800016, and 800072. The first three are Kalé announcing he's leaving Elleh and bringing up the Great Caravan, which is exactly the setup the rest of the quest needs. 800016 is a two-line version of the Blaidd introduction ("Oh, by the way. There's someone you should meet.").
+
+One gate in the Liurnia stage is worth calling out. The "I'll be packing up shop again" topic only appears once flag `62200` is on, and `WorldMapPointParam` says that's the flag for discovering the Academy of Raya Lucaria on the map. So the developers tied Kalé leaving Liurnia to how far you'd explored.
 
 ## World Events
 
 **Tool:** DarkScript3 on the whole `event` folder.
 
-DarkScript3 preserves the developers' own event names as comments, in Japanese with an English translation. Searching for Kalé's NPC number (`NPC800`) turns up leftovers in three files.
+DarkScript3 preserves the developers' own event names as comments, in Japanese with an English translation. Searching for Kalé's NPC number (`NPC800`) turns up leftovers in four files.
 
 **`common`, event `4719`: "Kalé, character state transition."** This is the event that owns his flags. `4700` to `4704` are his alive, hostile, and dead states. `4705` to `4719` are his quest stage. In the shipped game it only ever turns on `4705` (at Elleh) or `4717` (asleep while Ranni is at the church, judging by an event named "wake up because Ranni is gone"). Turning on `4718` makes it run again.
 
@@ -157,14 +162,16 @@ DarkScript3 preserves the developers' own event names as comments, in Japanese w
 | `35003714` | In front of the Three Fingers, real-time transition |
 | `35003715` | Dies in the grip of the Three Fingers, death execution |
 
-The first three have been gutted down to "hide the character." The last three still have their logic, and they check stage flags `4708` through `4710`. None of the six is started by the map.
+The first three have been gutted down to "hide the character." The last three still have their logic, and they check stage flags `4708` through `4710`. None of the six is started by the map. The map's setup event does still name the three characters they were for: it marks Entity IDs `35000710`, `35000711`, and `35000712` as not loaded, right alongside characters that exist.
+
+**`m60_43_37_00` (Agheel Lake North), events `1043373700` to `1043373707`: "Red-Eyed Merchant 1."** These carry the `NPC800` label without Kalé's name, and they look like an older idea for him: a merchant on the road by Agheel Lake who plays his instrument. They use Kalé's own state flags (`4700` to `4703`) for a character with Entity ID `1043370700`, and they only show him while stage `4705`, `4706`, or `4707` is on. They're all still started by the map. The character isn't in the map file, but five patrol routes named `walk_route_c3200` are, now used by a mounted patrol. I'm not restoring this. It matters because it's the only place `4706` is mentioned anywhere, and it groups `4705` through `4707` as the stages where Kalé is an ordinary traveling merchant.
 
 Putting the talk scripts and events together, my reading of the stage flags is:
 
 | Flag | Stage | Confidence |
 |---|---|---|
 | `4705` | Church of Elleh | Certain, it's the live one |
-| `4706` | Liurnia | A guess. It's the gap in the sequence and nothing references it |
+| `4706` | Liurnia | Medium. It's the gap in the sequence, and the Agheel Lake leftovers group it with `4705` and `4707` |
 | `4707` | Leyndell | High. The Leyndell event waits on it |
 | `4708` | Shunning-Grounds, reunion | Medium. Inferred from event order |
 | `4709` | Shunning-Grounds, praying | High. The prayer routine in the talk script is tied to it |
@@ -172,13 +179,17 @@ Putting the talk scripts and events together, my reading of the stage flags is:
 
 I found no Kalé event of any kind in the Liurnia tile.
 
+One loose thread: the Leyndell event turns off flag `1042369283`, which is a Church of Elleh flag by its number. Nothing else in the game mentions it.
+
 ## Map Placements
 
 **Tool:** WitchyBND on `m60_42_36_00.msb.dcx`, `m11_00_00_00.msb.dcx`, and `m35_00_00_00.msb.dcx`.
 
 Kalé exists in exactly one place: `c3200_9000` in `m60_42_36_00`, with Entity ID `1042360710` and talk script `800006000`.
 
-Neither Leyndell nor the Shunning-Grounds contains a `c3200` character, a character with Entity ID `11000705`, or anything pointing at the two orphaned talk scripts. Nothing I've found says where he stood in any of the three cut locations.
+Neither Leyndell nor the Shunning-Grounds contains a `c3200` character, a character with Entity ID `11000705` or `35000710` to `35000712`, or anything pointing at the two orphaned talk scripts.
+
+The Liurnia tile, `m60_37_42_00`, does have something. Its list of disabled placements holds a `c3200` merchant and his `c3210` mule, sitting together at roughly X -88.7, Y 247.9, Z 31.3. The merchant uses talk script `801156000` and the generic "Nomadic Merchant" character row. That talk script belongs to the Liurnia merchant you can actually meet, who is placed in the next tile over (`m60_38_41_00`) and sells from shop rows `100625` to `100649`, the same rows Kalé's Liurnia stage opens. My reading: Kalé's Liurnia stop was handed to a generic merchant when the quest was cut, and this disabled pair marks a spot one of them once stood. It's the only positional hint I have for any of the three cut locations.
 
 A pleasant surprise here: WitchyBND unpacks a map into a folder with one XML file per entity. That means map changes can live in this repo as readable text instead of as a binary blob.
 
@@ -197,11 +208,11 @@ Here's the gap between "the assets exist" and "you can play the quest":
 
 ## What I Still Don't Know
 
-- Where exactly Kalé stood in Liurnia, Leyndell, and the Shunning-Grounds.
+- Where exactly Kalé stood in Leyndell and the Shunning-Grounds. For Liurnia there's one hint, the disabled merchant placement described above.
 - What was supposed to trigger each stage change. The dialogue has hints ("I'll leave a sign that shows where I've gone") but no logic survives.
 - Where the burial crow and its letter were meant to be found.
 - Which message bundle the game loads at runtime.
 - Which flag ranges the game saves. Every flag the leftover code uses sits in a range that vanilla events also use, so I expect they persist, but I haven't proven it.
 - Whether the prior mod (Nexus mod 9244, now hidden and never open sourced) made the same choices I'm about to. I'm not going to find out, so this is a clean-room effort.
 
-Flag-level detail is in [EVENT_FLAGS.md](EVENT_FLAGS.md).
+Flag-level detail is in [EVENT_FLAGS.md](EVENT_FLAGS.md). What I plan to do about the gaps is in [QUEST_DESIGN.md](QUEST_DESIGN.md).
