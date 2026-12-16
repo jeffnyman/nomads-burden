@@ -14,7 +14,7 @@ Working in the game today:
 - His move to the Scenic Isle in Liurnia, with his mule.
 - His Liurnia conversation: the burial crow, the letter, the cryptogram, his roots.
 
-Not there yet: a place to actually find the letter, his own shop stock in Liurnia, and everything from Leyndell onward.
+Not there yet: a place to actually find the letter, the sign he leaves behind, and everything from Leyndell onward.
 
 ## What's Recovered and What's Invented
 
@@ -80,6 +80,8 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -GameDir $Game -ToolsDir $T
 
 The result lands in `mod\`. The script stops with an error if any step fails to produce its file.
 
+One thing you may see in the output: WitchyBND refuses to repack `regulation.bin` when the game is newer than the last version it was told about. The build handles that by working from a private copy of the tool under `.build_tmp\`, and it checks that every param table it touches survives a round trip untouched before it changes anything. Your installed WitchyBND is left alone.
+
 Add `-Test` to include a couple of test shortcuts: in Liurnia, Kalé's menu gains an entry that hands you the Burial Crow's Letter and one that sends him back to Elleh. A normal build leaves them out.
 
 ### 4. Play
@@ -88,7 +90,7 @@ Add `-Test` to include a couple of test shortcuts: in Liurnia, Kalé's menu gain
 me3 launch --game eldenring --package "$Repo\mod" --savefile NomadsBurden.sl2
 ```
 
-`--savefile` keeps the mod on its own save file, away from your real one. me3 blocks online play by default. Leave it that way, and never take a modded save online.
+The build includes a changed `regulation.bin`, which me3 picks up from the same folder. `--savefile` keeps the mod on its own save file, away from your real one. me3 blocks online play by default. Leave it that way, and never take a modded save online.
 
 ## How the Sources Are Laid Out
 
@@ -98,6 +100,7 @@ src/
   talk/<map>/     Talk script changes (ESDLang). Only the routines this mod adds or replaces.
   msg/<family>/   Text changes. Only the entries this mod adds or changes, per message file.
   map/<map>/      Map changes: one XML file per added or changed entity, in WitchyBND's layout.
+  param/          Param changes. Only the rows this mod adds or changes, per param table.
 docs/             The audit, the design, the decisions, the flags.
 scripts/          One-off helpers from the audit.
 build.ps1         Merges src into the vanilla files and compiles the lot into mod/.
