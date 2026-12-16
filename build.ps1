@@ -199,14 +199,88 @@ if ($MsgFolders.Count -gt 0) {
 }
 
 # ---------------------------------------------------------
-# 4. Copy Map Placements (.msb.dcx edited via Smithbox)
+# 4. Build Map Placements (XML overlay -> .msb.dcx)
 # ---------------------------------------------------------
-$MsbFiles = @(Get-ChildItem -Path "$SrcDir\map" -Filter "*.msb.dcx" -File -ErrorAction SilentlyContinue)
-if ($MsbFiles.Count -gt 0) {
-    Write-Host "[4/4] Copying MSB map files..." -ForegroundColor Yellow
-    foreach ($msb in $MsbFiles) {
-        Copy-Item -Force -LiteralPath $msb.FullName -Destination "$OutMap\$($msb.Name)"
-        Write-Host "  -> Copied $($msb.Name)" -ForegroundColor Green
+# Each folder under src\map is named for a map (for example m60_37_42_00) and
+# holds only the files this mod adds or changes, laid out the way WitchyBND
+# unpacks a map: Part\Enemy\c3200_9001.xml and so on. The build unpacks the
+# vanilla map from the game folder, lays those files over it, and repacks.
+# No binary map file ever lives in the repo.
+$MapFolders = @(Get-ChildItem -Path "$SrcDir\map" -Directory -ErrorAction SilentlyContinue)
+if ($MapFolders.Count -gt 0) {
+    Write-Host "[4/4] Building MSB map files..." -ForegroundColor Yellow
+    Assert-Tool $WitchyBND "WitchyBND"
+
+    # WitchyBND keeps the order of everything in a map in one manifest file.
+    # A file it has never heard of is ignored on repack, so anything new needs
+    # a line there. The top-level folder decides the section and the tag.
+    $manifestTags = @{ "Part" = "part"; "Region" = "region"; "Event" = "event"; "Model" = "model" }
+    $utf8Bom  = New-Object System.Text.UTF8Encoding($true)
+    $lf       = [string][char]10
+    $cr       = [string][char]13
+    $mapStage = "$BuildTmp\map"
+    New-Item -ItemType Directory -Force -Path $mapStage | Out-Null
+
+    foreach ($folder in $MapFolders) {
+        $mapName = $folder.Name
+        $vanilla = "$GameDir\map\mapstudio\$mapName.msb.dcx"
+        if (-not (Test-Path -LiteralPath $vanilla)) {
+            throw "Vanilla map $mapName.msb.dcx not found in $GameDir\map\mapstudio. Unpack the game's map folder first."
+        }
+        $staged   = "$mapStage\$mapName.msb.dcx"
+        $unpacked = "$mapStage\$mapName-msb-dcx"
+        Copy-Item -Force -LiteralPath $vanilla -Destination $staged
+        Invoke-Tool $WitchyBND @("--passive", $staged) "Unpacking $mapName"
+        Assert-Output "$unpacked\_witchy-msbe.xml" "Unpacking $mapName"
+        Remove-Item -Force -LiteralPath $staged
+
+        $manifestPath = "$unpacked\_witchy-msbe.xml"
+        $manifest = [System.IO.File]::ReadAllText($manifestPath)
+        $added = 0
+        $changed = 0
+
+        foreach ($file in @(Get-ChildItem -Path $folder.FullName -Filter "*.xml" -File -Recurse)) {
+            $relative = $file.FullName.Substring($folder.FullName.Length + 1)
+            $pieces   = $relative -split '[\\/]'
+            if ($pieces.Count -ne 3 -or -not $manifestTags.ContainsKey($pieces[0])) {
+                throw "Don't know what to do with src\map\$mapName\$relative. Expected Part, Region, Event, or Model, then a type folder, then Name.xml"
+            }
+            $tag    = $manifestTags[$pieces[0]]
+            $type   = $pieces[1]
+            $name   = [System.IO.Path]::GetFileNameWithoutExtension($pieces[2])
+            $target = "$unpacked\$relative"
+            $isNew  = -not (Test-Path -LiteralPath $target)
+
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+            Copy-Item -Force -LiteralPath $file.FullName -Destination $target
+
+            if (-not $isNew) { $changed++; continue }
+
+            $escaped = [System.Security.SecurityElement]::Escape($name)
+            $line    = '    <{0} type="{1}" name="{2}" />' -f $tag, $type, $escaped
+            # Put the new entry after the last one of its own type, so the
+            # packed map keeps each type together the way the game ships it.
+            $pattern  = '(?m)^[ \t]*<{0} type="{1}" name="[^"]*" />[ \t]*\r?$' -f $tag, [regex]::Escape($type)
+            $sameType = [regex]::Matches($manifest, $pattern)
+            if ($sameType.Count -gt 0) {
+                $last = $sameType[$sameType.Count - 1]
+                $tail = $(if ($last.Value.EndsWith($cr)) { $cr } else { "" })
+                $manifest = $manifest.Insert($last.Index + $last.Length, $lf + $line + $tail)
+            } else {
+                $closing = '</' + $tag + 's>'
+                $at = $manifest.IndexOf($closing)
+                if ($at -lt 0) { throw "No $closing in the manifest for $mapName" }
+                $lineStart = $manifest.LastIndexOf($lf, $at) + 1
+                $manifest = $manifest.Insert($lineStart, $line + $cr + $lf)
+            }
+            $added++
+        }
+
+        [System.IO.File]::WriteAllText($manifestPath, $manifest, $utf8Bom)
+        Invoke-Tool $WitchyBND @("--passive", $unpacked) "Repacking $mapName"
+        Assert-Output $staged "Repacking $mapName"
+        Copy-Item -Force -LiteralPath $staged -Destination "$OutMap\$mapName.msb.dcx"
+        Write-Host "  -> Built $mapName.msb.dcx ($added added, $changed changed)" -ForegroundColor Green
     }
 }
 
