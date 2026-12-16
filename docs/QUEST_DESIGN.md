@@ -92,7 +92,7 @@ That last point is deliberate. It costs me the "We meet again, it's me, Kalé" g
 
 - The second letter, goods `8181`: "A letter written about the caravans. It seems to have been sent from the capital underground." His reaction puts it at a well. **Recovered** item, **inferred** location: the well in Leyndell that leads down to the Shunning-Grounds.
 - Your one answer to his question, which has no text. Given the above, something like "At the well." **Invented** wording.
-- The gift. The script awards a Glowstone, which can't be what "not from my usual stock, but something rather more special" was meant to be. **Invented**, and still open.
+- The gift. The script awards a Glowstone, which can't be what "not from my usual stock, but something rather more special" was meant to be. **Invented**: a Larval Tear.
 - Where he stands. No hint survives.
 
 ### Shunning-Grounds: The Reunion (`4708`)
@@ -138,16 +138,17 @@ If you do carry it, the script plays a stand-in line from the Church of Elleh. C
 | Leyndell to the reunion | You enter the Shunning-Grounds after the well conversation (`11009307`), through event `35003713` | Event recovered, arguments inferred |
 | Reunion to praying | You enter the area by the Three Fingers after his speech, through event `35003714` | Recovered, apart from the area |
 | Praying to dying | You've heard the prayer, then the world reloads | Invented |
+| Liurnia or Leyndell straight to the reunion | The capital has burned | Invented |
 | Dying to dead | He finishes speaking (`35009270`), through event `35003715` | Event recovered, arguments inferred |
 
-Two inventions in six moves. I can live with that.
+Two inventions in the six moves of the normal path, plus one invented fallback for a burned capital. I can live with that.
 
 ## What Can Go Wrong
 
 - **You attack or kill him.** His hostile and dead states (`4700` to `4703`) are shared across every stage, and the standard handlers for them are already running in Leyndell for a character that doesn't exist. Liurnia and the Shunning-Grounds need the same handlers started.
 - **You never find a letter.** He stays where he is and keeps trading. Nothing breaks.
 - **You take the Frenzied Flame early.** Covered by the developers: both Shunning-Grounds conversations have a version for it.
-- **You burn the Erdtree while he's in Leyndell.** The capital he's standing in is replaced by a different map. If he's already told you about the well, the move to the Shunning-Grounds still works, because that trigger lives down there. If he hasn't, he's stranded. This one is open.
+- **You burn the Erdtree while he's in Leyndell.** The capital he's standing in is replaced by a different map. If he's already told you about the well, the move to the Shunning-Grounds still works, because that trigger lives down there. If he hasn't, or if he's still in Liurnia, the Leyndell stage is skipped and he goes straight to the reunion. That player misses the second letter and the gift.
 - **You're past all of this on an existing save.** A mid-game save still has him at Elleh with every topic available, so the quest starts normally. Worth testing, not worth designing around.
 
 ## What This Adds to the Game
@@ -170,8 +171,10 @@ Everything else is reconnecting what's already there.
 
 ## Decisions Still Open
 
-1. **The Elleh exit.** Is "only if you asked about him, and only after you've reached Liurnia" the right rule?
-2. **The praying exit.** Reload after hearing the prayer, or something tied to you taking the flame yourself?
-3. **The gift.** What replaces the Glowstone.
-4. **The burned capital.** What happens to a Kalé left in Leyndell.
+The reasoning behind each settled item, including the options I turned down, is in [DECISIONS.md](DECISIONS.md).
+
+1. **The Elleh exit.** Settled: opt-in, as proposed above. See [DECISIONS.md](DECISIONS.md).
+2. **The praying exit.** Settled: a reload after you've heard the prayer, as proposed above.
+3. **The gift.** Settled: a Larval Tear replaces the Glowstone.
+4. **The burned capital.** Settled: once the capital has burned, the Leyndell stage is skipped and he goes straight to the reunion.
 5. **Positions.** Where he stands in all three places, and where the two letters are. That's the next milestone, and it needs eyes on the game.
