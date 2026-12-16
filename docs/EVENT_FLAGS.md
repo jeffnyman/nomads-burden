@@ -99,6 +99,24 @@ Tile `m60_37_42_00`, Scenic Isle and Laskyar Ruins. Only the talk script referen
 
 ## Flags This Mod Adds
 
-None yet.
+I haven't pinned down the exact ranges the game writes to the save file. What I've done instead is allocate each new flag right beside flags the developers use for the same kind of job in the same map tile: saved conversation progress sits in the `...9xxx` block, and things that only matter until the next reload sit in the `...2xxx` block. The stage change these drive did survive a warp and a reload in testing.
 
-Before I allocate any, I need to confirm which flag ranges the game writes to the save file. Until then, the plan is to reuse the developers' own flags wherever they left one for the job, which the tables above suggest is most of the time.
+| Flag ID | Purpose | Set By | Checked By |
+|---|---|---|---|
+| 1042369330 | Heard the Great Caravan conversation at Elleh | talk `x55` | talk `x56` |
+| 1042369331 | Heard the departure notice at Elleh. This is the request to move him to Liurnia | talk `x55` | talk `x56`; event `common` 4719; event `m60_37_42_00` 1037423721 |
+| 1042369333 | Menu selector: offer the Great Caravan conversation | talk `x56` | talk `x51`, `x55` |
+| 1042369334 | Menu selector: offer the departure notice | talk `x56` | talk `x51`, `x55` |
+| 1037429251 | Kalé in Liurnia: hit counter for turning hostile | common event 90005703, 90005704 | same |
+| 1037429252 | His mule in Liurnia: the same | common event 90005703, 90005704 | same |
+| 1037422715 | Mule in Liurnia was hit, play Kalé's reaction | common event 90005728 | nothing yet |
+| 1037422716 | Suppresses that reaction | nothing yet | common event 90005728 |
+
+Two more exist only in test builds (`build.ps1 -Test`) and are stripped from a normal one:
+
+| Flag ID | Purpose | Set By | Checked By |
+|---|---|---|---|
+| 1042369332 | Test menu "Go back": return him to Elleh and reset the Liurnia stage | talk `x60` | event `common` 4719 |
+| 1042369336 | Test menu: hand over the Burial Crow's Letter | talk `x60` | event `common` 1042363725 |
+
+The mod also now sets stage flag `4706` (see the first table), which the shipped game never does.

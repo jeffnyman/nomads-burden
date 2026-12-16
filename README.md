@@ -1,0 +1,105 @@
+# Nomad's Burden
+
+An open-source restoration of Merchant Kalé's cut questline in Elden Ring.
+
+In the shipped game, Kalé sits at the Church of Elleh from the first minutes to the last. He was meant to do a lot more than that. His voice lines, subtitles, conversation logic, and even some of his world events are still in the game files: he leaves Elleh in search of the Great Caravan, sets up shop in Liurnia, follows a cryptogram to the capital, and ends up under it, in front of the Three Fingers. This mod reconnects all of that.
+
+An earlier restoration existed and was never open sourced. It has since been hidden, and nothing from it was available to build on. That's the reason this one is open: if I stop, somebody else can carry it.
+
+## Where It Stands
+
+Working in the game today:
+
+- At the Church of Elleh, Kalé's two unused conversations about the Great Caravan and about moving on.
+- His move to the Scenic Isle in Liurnia, with his mule.
+- His Liurnia conversation: the burial crow, the letter, the cryptogram, his roots.
+
+Not there yet: a place to actually find the letter, his own shop stock and menu wording in Liurnia, and everything from Leyndell onward.
+
+## What's Recovered and What's Invented
+
+This matters more to me than anything else here, so it's written down in detail:
+
+- [docs/AUDIT.md](docs/AUDIT.md): what survives in the game files, and how I checked.
+- [docs/QUEST_DESIGN.md](docs/QUEST_DESIGN.md): the stages of the quest, with every claim labeled recovered, inferred, or invented.
+- [docs/DECISIONS.md](docs/DECISIONS.md): the choices I had to make where nothing survives, and the options I turned down.
+- [docs/EVENT_FLAGS.md](docs/EVENT_FLAGS.md): every event flag the quest uses.
+
+## Building It Yourself
+
+There's no download yet. To try it, you build it from your own copy of the game. This repo holds only what the mod changes, and the build merges that into the game's own scripts, so those have to be unpacked and decompiled on your machine first.
+
+Everything here is Windows and PowerShell.
+
+### What You Need
+
+- Elden Ring on Steam, current version.
+- These tools, each in its own folder under one tools folder:
+
+| Tool | Version I use | Folder name must start with |
+|---|---|---|
+| [UXM Selective Unpack](https://github.com/Nordgaren/UXM-Selective-Unpack) | 2.4.2.0 | (run by hand, any name) |
+| [WitchyBND](https://github.com/ividyon/WitchyBND) | 3.0.0.1 | `WitchyBND` |
+| [DarkScript3](https://github.com/AinTunez/DarkScript3) | 3.6.3 | `DarkScript3` |
+| [esdtool](https://github.com/thefifthmatt/ESDLang) | 0.5.1 | `esdtool` |
+| [me3](https://me3.help) | 0.13.0 | (installed anywhere) |
+
+DarkScript3 and esdtool target .NET 6. If you only have a newer .NET runtime, the environment variables in the commands below get them running.
+
+### 1. Unpack the Game
+
+Run UXM Selective Unpack on `eldenring.exe` and unpack `event`, `script`, `map`, and `msg`. Don't patch the executable. me3 doesn't need it.
+
+### 2. Decompile the Vanilla Scripts
+
+The build expects two sets of decompiled vanilla scripts under `dumps\`, which Git ignores. From the repo folder, with your own paths filled in:
+
+```powershell
+$Game  = "C:\Path\To\ELDEN RING\Game"
+$Tools = "C:\Path\To\Tools"
+$Repo  = (Get-Location).Path
+
+# Event scripts. Run this from PowerShell, not Git Bash: Git Bash mangles /cmd.
+$env:DOTNET_ROLL_FORWARD = "Major"
+& "$Tools\DarkScript3\DarkScript3.exe" /cmd -decompile -game er -indir "$Game\event" -outdir "$Repo\dumps\event" | Out-Host
+
+# Kalé's talk script. esdtool has to be run from its own folder.
+$env:DOTNET_ROLL_FORWARD = "LatestMajor"
+Push-Location "$Tools\esdtool"
+.\esdtool.exe -er -basedir $Game -i "$Game\script\talk\m60_00_00_00.talkesdbnd.dcx" -f t800006000 -writepy "$Repo\dumps\talk\py\%e.py"
+Pop-Location
+```
+
+Adjust the two tool folder names to whatever yours are called. When it's done you should have `dumps\event\common.emevd.dcx.js` (among several hundred others) and `dumps\talk\py\t800006000.py`.
+
+### 3. Build
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -GameDir $Game -ToolsDir $Tools
+```
+
+The result lands in `mod\`. The script stops with an error if any step fails to produce its file.
+
+Add `-Test` to include a couple of test shortcuts: in Liurnia, Kalé's menu gains an entry that hands you the Burial Crow's Letter and one that sends him back to Elleh. A normal build leaves them out.
+
+### 4. Play
+
+```powershell
+me3 launch --game eldenring --package "$Repo\mod" --savefile NomadsBurden.sl2
+```
+
+`--savefile` keeps the mod on its own save file, away from your real one. me3 blocks online play by default. Leave it that way, and never take a modded save online.
+
+## How the Sources Are Laid Out
+
+```
+src/
+  event/          Event script changes (MattScript). Only the events this mod adds or replaces.
+  talk/<map>/     Talk script changes (ESDLang). Only the routines this mod adds or replaces.
+  map/<map>/      Map changes: one XML file per added or changed entity, in WitchyBND's layout.
+docs/             The audit, the design, the decisions, the flags.
+scripts/          One-off helpers from the audit.
+build.ps1         Merges src into the vanilla files and compiles the lot into mod/.
+```
+
+No game files are in this repo, and none should be. Where a source file replaces one of the game's own events or routines, that one piece appears here with the changes in it. Everything else stays on your disk.
