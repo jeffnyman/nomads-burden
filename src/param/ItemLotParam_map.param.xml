@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <param>
 <rows>
+<row id="100420" paramdexName="Kalé's gift: Larval Tear" lotItemId01="8185" lotItemCategory01="1" getItemFlagId="400042" GameClearOffset="-1" />
 <row id="1038430200" paramdexName="Burial Crow's Letter" lotItemId01="8156" lotItemCategory01="1" getItemFlagId="1038437200" GameClearOffset="-1" />
 </rows>
 </param>
