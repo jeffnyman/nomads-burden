@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Message xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>Region NPC Red-Eyed Merchant (Kale) NPC message Liurnia</Name>
+  <Shape xsi:type="Sphere">
+    <Radius>1</Radius>
+  </Shape>
+  <Position>
+    <X>-94</X>
+    <Y>249.55</Y>
+    <Z>16</Z>
+  </Position>
+  <Rotation>
+    <X>0</X>
+    <Y>0</Y>
+    <Z>0</Z>
+  </Rotation>
+  <RegionID>32</RegionID>
+  <Unk40>0</Unk40>
+  <MapStudioLayer>4294967295</MapStudioLayer>
+  <UnkA />
+  <UnkB />
+  <UnkE08>255</UnkE08>
+  <MapID>-1</MapID>
+  <UnkS04>0</UnkS04>
+  <UnkS0C>-1</UnkS0C>
+  <EntityID>1037422720</EntityID>
+  <MessageID>7100</MessageID>
+  <UnkT02>0</UnkT02>
+  <Hidden>false</Hidden>
+  <UnkT08>-1</UnkT08>
+  <MessageSfxID>45</MessageSfxID>
+  <EnableEventFlagID>1037429250</EnableEventFlagID>
+  <CharacterModelName>3200</CharacterModelName>
+  <NPCParamID>32000134</NPCParamID>
+  <AnimationID>30014</AnimationID>
+  <CharaInitParamID>-1</CharaInitParamID>
+</Message>
