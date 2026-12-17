@@ -24,7 +24,7 @@ These belong to `common` event `4719`, which the developers named "Kalé, charac
 | 4705 | Stage: Church of Elleh | event `common` 4719 | talk `x37`, `x42`; events in `m35_00_00_00`, `m60_43_37_00` |
 | 4706 | Stage: Liurnia (inferred) | nothing in the shipped game; this mod, in event `common` 4719 | events `m60_43_37_00` 1043373700, 1043373703, 1043373705 |
 | 4707 | Stage: Leyndell | nothing in the shipped game; this mod, in event `common` 4719 | event `m11_00_00_00` 11003725; events in `m60_43_37_00`; talk `x52` |
-| 4708 | Stage: Shunning-Grounds, reunion (inferred) | nothing | event `m35_00_00_00` 35003713 |
+| 4708 | Stage: Shunning-Grounds, reunion (inferred) | nothing in the shipped game; this mod, in event `common` 4719 | event `m35_00_00_00` 35003713 |
 | 4709 | Stage: Shunning-Grounds, praying to the Three Fingers | nothing | talk `x42`; event `m35_00_00_00` 35003713 |
 | 4710 | Stage: Shunning-Grounds, dying (inferred) | nothing | events `m35_00_00_00` 35003713, 35003714 |
 | 4717 | Asleep at Elleh while Ranni is present | event `common` 4719 | talk `x42`; events in `m60_42_36_00` |
@@ -80,8 +80,7 @@ Tile `m60_37_42_00`, Scenic Isle and Laskyar Ruins. Only the talk script referen
 | 11009309 | Did business this visit (picks the farewell line) | talk `x68` | talk `x72` |
 | 11009310 | Heard "it's pointing here, underneath the capital" | talk `x70` | talk `x73` |
 | 11009311, 11009312 | Which topic the menu offers next | talk `x73` | talk `x67`, `x70` |
-| 400042 | Pickup flag on item lot `100420`, the gift | item lot | item lot |
-| 11009315 | Shows the developers' message "Seek the western edge of the main road" in Leyndell. Nothing in the shipped game sets it. This mod keeps it off while he sits there | event `common` 4719 (cleared) | the message's map entry in `m11_00_00_00` |
+| 11009315 | Shows the developers' message "Seek the western edge of the main road" in Leyndell. Nothing in the shipped game sets it. This mod keeps it off while he sits there and turns it on once he has gone underground | event `common` 4719; event `m35_00_00_00` 35003713 | the message's map entry in `m11_00_00_00` |
 | 1042369283 | Unknown. A Church of Elleh flag by its number, mentioned nowhere else | event `m11_00_00_00` 11003725 (cleared) | nothing found |
 
 ## Shunning-Grounds Stage (Unused)
@@ -114,14 +113,22 @@ I haven't pinned down the exact ranges the game writes to the save file. What I'
 | 1037422716 | Suppresses that reaction | nothing yet | common event 90005728 |
 | 1042369335 | Kalé has reached Liurnia. Shows his sign at the Church of Elleh, and stays on for good so the sign outlasts his later moves | event `common` 4719 | the sign's map entry in `m60_42_36_00` |
 | 1037429250 | Kalé has reached Leyndell. Shows his sign on the Scenic Isle | event `common` 4719 | the sign's map entry in `m60_37_42_00` |
+| 11007775 | The second letter has been taken from the pigeon by the well. Pickup flag of item lot `11000775` | the item lot | event `m11_00_00_00` 11003727 |
+| 11007776 | Kalé's gift has been received. Pickup flag of item lot `100420`, replacing the placeholder's `400042` | the item lot | the item lot |
+| 35009258 | Request: move him under the capital. First argument of event `35003713` | event `m35_00_00_00` 35003713 | event `common` 4719 |
+| 35009252 | Kalé under the capital: hit counter for turning hostile | common event 90005703, 90005704 | same |
 | 1038437200 | The Burial Crow's Letter has been taken from the crow. It's the pickup flag of item lot `1038430200`, numbered like the other pickups in that tile | the item lot | event `m60_38_43_00` 1038432380 |
 
-One more exists only in test builds (`build.ps1 -Test`) and is stripped from a normal one:
+Two more exist only in test builds (`build.ps1 -Test`) and are stripped from a normal one:
 
 | Flag ID | Purpose | Set By | Checked By |
 |---|---|---|---|
 | 1042369332 | Test menu "Go back": return him to Elleh, reset the Liurnia and Leyndell stages, take the letter back, and put the crow back | talk `x60`, `x67` | event `common` 4719 |
+| (label `21020005`) | Not a flag: in a test build Kalé's Leyndell menu has a "Receive equipment of champions" entry that hands over the second letter | talk `x67` | |
+| 1042369336 | One-time repair for my test save: brings him back if an early build dropped him down the shaft | event `common` 4719 | same |
 
-A test build also switches on three of the game's own flags: `76222`, the Gate Town Bridge grace, so the crow is one warp away; `71104`, the Avenue Balcony grace in Leyndell, so he is too; and `62200`, the Academy of Raya Lucaria's map discovery, which his last Liurnia topic waits for.
+A test build also switches on three of the game's own flags: `76222`, the Gate Town Bridge grace, so the crow is one warp away; `71104`, the Avenue Balcony grace in Leyndell, so he is too; and `62200`, the Academy of Raya Lucaria's map discovery, which his last Liurnia topic waits for. Under the capital it switches on the Cathedral of the Forsaken and Frenzied Flame Proscription graces (`73500`, `73504`), counts the cathedral's boss as beaten (`35000800`), and opens Morgott's seal (`35000504`). In Leyndell it also switches on the Lower Capital Church grace (`71103`) and clears `11007775` on every load, so the pigeon is always back. The player can't be hurt in Leyndell or under the capital.
 
-The mod also now sets stage flags `4706` and `4707` (see the first table), which the shipped game never does.
+One more test aid: stand where you arrive at the Lower Capital Church grace for a few seconds and you're carried to the pigeon (event `11003728` in `m11_00_00_00`). It uses two map points, entities `11002798` and `11002799`. The points themselves are in every build, because map files have no test-only marking yet, but nothing in a normal build refers to them.
+
+The mod also now sets stage flags `4706`, `4707`, and `4708` (see the first table), which the shipped game never does.

@@ -5,6 +5,7 @@
 <row id="80110007" paramdexName="Leyndell - Merchant Kalé" disableParam_NT="1" eventFlagId="6001" iconId="80" isEnableNoText="0" dispMask00="1" areaNo="11" gridXNo="0" gridZNo="0" posX="-187.3" posY="-46" posZ="-234.55" textId1="-1" textId3="180000" textEnableFlagId3="4707" textDisableFlagId3="4703" textType3="1" entryFEType="1" altIconId="80" textEnableFlag2Id3="11009305" />
 <!-- test-only:begin -->
 <row id="80110008" paramdexName="Test: Kalé in Leyndell" disableParam_NT="1" eventFlagId="6001" iconId="80" isEnableNoText="1" dispMask00="1" areaNo="11" gridXNo="0" gridZNo="0" posX="-187.3" posY="-46" posZ="-234.55" textId1="-1" textId3="-1" textEnableFlagId3="0" entryFEType="1" altIconId="80" />
+<row id="80110009" paramdexName="Test: the pigeon by the well in Leyndell" disableParam_NT="1" eventFlagId="6001" iconId="80" isEnableNoText="1" dispMask00="1" areaNo="11" gridXNo="0" gridZNo="0" posX="-139.5" posY="-45.5" posZ="-178.5" textId1="-1" textId3="-1" textEnableFlagId3="0" entryFEType="1" altIconId="80" />
 <row id="82384310" paramdexName="Test: the burial crow at Gate Town Bridge" disableParam_NT="1" eventFlagId="6001" iconId="80" isEnableNoText="1" dispMask00="1" areaNo="60" gridXNo="38" gridZNo="43" posX="55.2" posY="258" posZ="33.6" textId1="-1" textId3="-1" textEnableFlagId3="0" entryFEType="1" altIconId="80" />
 <!-- test-only:end -->
 </rows>

@@ -17,7 +17,10 @@ Working in the game today:
 - The sign he leaves at the Church of Elleh once he's gone.
 - His move to Leyndell, with a sign left on the Scenic Isle, and the start of his conversation there.
 
-Not there yet: the second letter, and everything from the Shunning-Grounds onward.
+- The second letter, on a pigeon in Leyndell, and the gift he gives you for it. The pigeon is meant to stand by the well and doesn't yet: see the Leyndell section of the quest design.
+- His move under the capital and the reunion there.
+
+Not there yet: his last two stages, at the Three Fingers.
 
 ## What's Recovered and What's Invented
 
@@ -85,7 +88,7 @@ The result lands in `mod\`. The script stops with an error if any step fails to 
 
 One thing you may see in the output: WitchyBND refuses to repack `regulation.bin` when the game is newer than the last version it was told about. The build handles that by working from a private copy of the tool under `.build_tmp\`, and it checks that every param table it touches survives a round trip untouched before it changes anything. Your installed WitchyBND is left alone.
 
-Add `-Test` to include a couple of test shortcuts: in Liurnia and Leyndell, Kalé's menu gains an entry that sends him back to Elleh and resets the quest, the Gate Town Bridge and Avenue Balcony graces are unlocked, the Academy of Raya Lucaria counts as discovered, and the map shows unnamed markers where the crow stands and where Kalé sits in Leyndell. A normal build leaves them out.
+Add `-Test` to include a couple of test shortcuts: in Liurnia and Leyndell, Kalé's menu gains an entry that sends him back to Elleh and resets the quest, several graces along the route are unlocked, the Academy of Raya Lucaria counts as discovered, the map shows unnamed markers where the birds stand and where Kalé sits in Leyndell, nothing in Leyndell or under the capital can hurt you, and standing by the Lower Capital Church grace carries you to the pigeon. The full list is at the end of [docs/EVENT_FLAGS.md](docs/EVENT_FLAGS.md). A normal build leaves them out.
 
 ### 4. Play
 

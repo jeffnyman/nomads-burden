@@ -126,8 +126,10 @@ That last point is deliberate. It costs me the "We meet again, it's me, Kalé" g
 **Needs building.**
 
 - The second letter, goods `8181`: "A letter written about the caravans. It seems to have been sent from the capital underground." His reaction puts it at a well. **Recovered** item, **inferred** location: the well in Leyndell that leads down to the Shunning-Grounds.
-  It isn't placed in the world yet, so the hand-in and the gift can't be reached in play.
-- His move underground.
+  **Built, but in the wrong place.** A carrier pigeon carries it, and killing it gives you the letter, the same way the crow on Gate Town Bridge does. The game has an unused "Carrier Pigeon (Leyndell)" row (`NpcParam` `60720134`) with the same something-on-its-leg look, which is what I used. It doesn't fly off: its event switches its AI off so you can actually reach it. Item lot `11000775`, event `11003727` in `m11_00_00_00`.
+
+  The honest part: the bird is not by the well. I tried three times to work out the well's position from the map data and was wrong three times (a gap between two walls, an open area with no well, and the inside of a house). For now the bird stands in the open area east of the main avenue, at (-139.5, -44.5, -178.5), which is at least somewhere you can walk to. So "I found it by a well" doesn't yet match where you find it. Fixing it takes one thing: the coordinates of the well, read off a map viewer such as Smithbox, written into `src/map/m11_00_00_00/Part/Enemy/c6072_9000.xml`.
+- The sign he leaves in Leyndell. The developers' "Seek the western edge of the main road" message shows at his spot once he's gone underground. I pass its flag (`11009315`) as the third argument of event `35003713`, which sets one flag after the move and has lost its arguments. **Inferred.**
 
 ### Shunning-Grounds: The Reunion (`4708`)
 
@@ -141,7 +143,14 @@ There's no shop in this stage. That's the developers' choice, and it's the emoti
 
 **How he leaves: recovered.** Event `35003714`, "in front of the Three Fingers, real-time transition," still has its logic. When you enter a particular area after hearing either the buried-clan speech or the flame reaction, it sets a request flag (`35009261`) and wakes event `4719`. The area itself is the lost argument.
 
-**Needs building.** His position, and that trigger area. His first line assumes you've both seen the buried merchants, so he belongs at or past that chamber. **Inferred.**
+**Built.**
+
+- The move. Event `35003713` is started again with three arguments: a new request flag (`35009258`), the well conversation (`11009307`), and the Leyndell sign (`11009315`). Event `4719` reads the request and moves him from `4707` to `4708`.
+- Where he sits. **Inferred.** His first line assumes you've both seen the buried merchants. Their bodies line the long shaft below the Cathedral of the Forsaken, so he sits at the bottom of it, a few steps from the Frenzied Flame Proscription grace. He is character `35000710`, the ID the developers reserved, with `NpcParam` `32000135`, another unused row for him, and the talk script `t800003500` they left in this map's bundle. I first tried a spot between two of the bodies and learned the hard way that they lie on ledges in the shaft: he fell.
+- The developers' stub event `35003710` ("NPC initialization, reunion under the royal capital") only hid him. It now shows him while `4708` is on, following the Church of Elleh event.
+- Worth knowing: that shaft is behind Morgott's seal, so in a normal game you can't reach him here until Morgott is beaten.
+
+**Needs building.** The trigger area for the move to the Three Fingers.
 
 ### Shunning-Grounds: Praying (`4709`)
 
