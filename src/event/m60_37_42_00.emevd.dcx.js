@@ -1,5 +1,6 @@
 $Event(0, Default, function() {
     $InitializeEvent(0, 1037423721);
+    $InitializeEvent(0, 1037423722);
     $InitializeEvent(0, 1037423720, 1037420710, 1037420711);
     $InitializeCommonEvent(0, 90005704, 1037420710, 4701, 4700, 1037429251, 3);
     $InitializeCommonEvent(0, 90005703, 1037420710, 4701, 4702, 1037429251, 4701, 4700, 4704, -1);
@@ -73,5 +74,13 @@ $Event(1037423721, Restart, function() {
     EndIf(!PlayerIsInOwnWorld());
     EndIf(!EventFlag(4705));
     EndIf(!EventFlag(1042369331));
+    SetEventFlagID(4718, ON);
+});
+
+// NPC800 Red-Eyed Merchant Kalé, leaves Liurnia once he has said he is packing up
+$Event(1037423722, Restart, function() {
+    EndIf(!PlayerIsInOwnWorld());
+    EndIf(!EventFlag(4706));
+    EndIf(!EventFlag(1037429263));
     SetEventFlagID(4718, ON);
 });
