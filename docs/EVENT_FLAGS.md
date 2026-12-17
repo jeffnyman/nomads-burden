@@ -2,7 +2,7 @@
 
 Every event flag this project touches gets a row here, so nothing I add collides with a vanilla quest.
 
-Right now the mod adds no flags of its own. Everything below is a flag the shipped game already references in Kalé's leftover talk scripts and events. How I found them is covered in [AUDIT.md](AUDIT.md).
+Most of what's below is flags the shipped game already references in Kalé's leftover talk scripts and events. The handful the mod adds are in their own table at the end. How I found them is covered in [AUDIT.md](AUDIT.md).
 
 "Set By" and "Checked By" name vanilla code, as decompiled on 2026-12-15:
 
@@ -22,8 +22,8 @@ These belong to `common` event `4719`, which the developers named "Kalé, charac
 | 4703 | Kalé is dead | standard NPC handlers | talk `x24`, `x76`; event `m35_00_00_00` 35003715 |
 | 4704 | End of the state range | event `common` 4719 (cleared) | |
 | 4705 | Stage: Church of Elleh | event `common` 4719 | talk `x37`, `x42`; events in `m35_00_00_00`, `m60_43_37_00` |
-| 4706 | Stage: Liurnia (inferred) | nothing | events `m60_43_37_00` 1043373700, 1043373703, 1043373705 |
-| 4707 | Stage: Leyndell | nothing | event `m11_00_00_00` 11003725; events in `m60_43_37_00`; talk `x52` |
+| 4706 | Stage: Liurnia (inferred) | nothing in the shipped game; this mod, in event `common` 4719 | events `m60_43_37_00` 1043373700, 1043373703, 1043373705 |
+| 4707 | Stage: Leyndell | nothing in the shipped game; this mod, in event `common` 4719 | event `m11_00_00_00` 11003725; events in `m60_43_37_00`; talk `x52` |
 | 4708 | Stage: Shunning-Grounds, reunion (inferred) | nothing | event `m35_00_00_00` 35003713 |
 | 4709 | Stage: Shunning-Grounds, praying to the Three Fingers | nothing | talk `x42`; event `m35_00_00_00` 35003713 |
 | 4710 | Stage: Shunning-Grounds, dying (inferred) | nothing | events `m35_00_00_00` 35003713, 35003714 |
@@ -63,7 +63,7 @@ Tile `m60_37_42_00`, Scenic Isle and Laskyar Ruins. Only the talk script referen
 | 1037429260 | Heard the burial crow request | talk `x61` | nothing |
 | 1037429261 | Heard the cryptogram conversation | talk `x61` | talk `x64` |
 | 1037429262 | Heard the "my roots" conversation | talk `x61` | talk `x64` |
-| 1037429263 | Heard "I'll be packing up shop again" | talk `x61` | nothing |
+| 1037429263 | Heard "I'll be packing up shop again" | talk `x61` | nothing in the shipped game; this mod uses it as the request to move him to Leyndell (event `common` 4719, events `m60_37_42_00` 1037423722 and `m11_00_00_00` 11003726) |
 | 1037429264, 1037429265, 1037429266, 1037429267 | Which topic the menu offers next | talk `x64` | talk `x60`, `x61` |
 | 62200 | Academy of Raya Lucaria discovered on the map (`WorldMapPointParam` row `140000`). Gates the "packing up shop" topic | the map system | talk `x64` |
 
@@ -80,7 +80,8 @@ Tile `m60_37_42_00`, Scenic Isle and Laskyar Ruins. Only the talk script referen
 | 11009309 | Did business this visit (picks the farewell line) | talk `x68` | talk `x72` |
 | 11009310 | Heard "it's pointing here, underneath the capital" | talk `x70` | talk `x73` |
 | 11009311, 11009312 | Which topic the menu offers next | talk `x73` | talk `x67`, `x70` |
-| 400042 | Pickup flag on item lot `100420`, the placeholder gift | item lot | item lot |
+| 400042 | Pickup flag on item lot `100420`, the gift | item lot | item lot |
+| 11009315 | Shows the developers' message "Seek the western edge of the main road" in Leyndell. Nothing in the shipped game sets it. This mod keeps it off while he sits there | event `common` 4719 (cleared) | the message's map entry in `m11_00_00_00` |
 | 1042369283 | Unknown. A Church of Elleh flag by its number, mentioned nowhere else | event `m11_00_00_00` 11003725 (cleared) | nothing found |
 
 ## Shunning-Grounds Stage (Unused)
@@ -112,14 +113,15 @@ I haven't pinned down the exact ranges the game writes to the save file. What I'
 | 1037422715 | Mule in Liurnia was hit, play Kalé's reaction | common event 90005728 | nothing yet |
 | 1037422716 | Suppresses that reaction | nothing yet | common event 90005728 |
 | 1042369335 | Kalé has reached Liurnia. Shows his sign at the Church of Elleh, and stays on for good so the sign outlasts his later moves | event `common` 4719 | the sign's map entry in `m60_42_36_00` |
+| 1037429250 | Kalé has reached Leyndell. Shows his sign on the Scenic Isle | event `common` 4719 | the sign's map entry in `m60_37_42_00` |
 | 1038437200 | The Burial Crow's Letter has been taken from the crow. It's the pickup flag of item lot `1038430200`, numbered like the other pickups in that tile | the item lot | event `m60_38_43_00` 1038432380 |
 
-One more exists only in test builds (`build.ps1 -Test`) and are is stripped from a normal one:
+One more exists only in test builds (`build.ps1 -Test`) and is stripped from a normal one:
 
 | Flag ID | Purpose | Set By | Checked By |
 |---|---|---|---|
-| 1042369332 | Test menu "Go back": return him to Elleh, reset the Liurnia stage, take the letter back, and put the crow back | talk `x60` | event `common` 4719 |
+| 1042369332 | Test menu "Go back": return him to Elleh, reset the Liurnia and Leyndell stages, take the letter back, and put the crow back | talk `x60`, `x67` | event `common` 4719 |
 
-A test build also switches on `76222`, the game's own flag for the Gate Town Bridge grace, so the crow is one warp away.
+A test build also switches on three of the game's own flags: `76222`, the Gate Town Bridge grace, so the crow is one warp away; `71104`, the Avenue Balcony grace in Leyndell, so he is too; and `62200`, the Academy of Raya Lucaria's map discovery, which his last Liurnia topic waits for.
 
-The mod also now sets stage flag `4706` (see the first table), which the shipped game never does.
+The mod also now sets stage flags `4706` and `4707` (see the first table), which the shipped game never does.

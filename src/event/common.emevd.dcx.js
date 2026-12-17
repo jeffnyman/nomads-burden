@@ -2,6 +2,11 @@ $Event(50, Default, function() {
     // test-only:begin
     // Unlock the Gate Town Bridge grace, the nearest one to the burial crow.
     SetEventFlagID(76222, ON);
+    // Unlock the Avenue Balcony grace in Leyndell, the nearest one to Kalé,
+    // and mark the Academy of Raya Lucaria as found, which his last Liurnia
+    // topic waits for.
+    SetEventFlagID(71104, ON);
+    SetEventFlagID(62200, ON);
     // test-only:end
 });
 
@@ -35,6 +40,19 @@ $Event(4719, Restart, function() {
             BatchSetNetworkconnectedEventFlags(4705, 4719, OFF);
             SetNetworkconnectedEventFlagID(4706, ON);
         }
+        // He has said he is packing up in Liurnia: move him to Leyndell.
+        if (EventFlag(4706) && EventFlag(1037429263)) {
+            BatchSetNetworkconnectedEventFlags(4705, 4719, OFF);
+            SetNetworkconnectedEventFlagID(4707, ON);
+        }
+        // Once he is in Leyndell, his sign shows in Liurnia. The message the
+        // developers left in the capital stays hidden while he sits there:
+        // it is the sign he leaves when he moves on.
+        if (EventFlag(4707)) {
+            SetEventFlagID(1042369335, ON);
+            SetEventFlagID(1037429250, ON);
+            SetEventFlagID(11009315, OFF);
+        }
         // Once he is in Liurnia, his sign shows at the Church of Elleh.
         if (EventFlag(4706)) {
             SetEventFlagID(1042369335, ON);
@@ -49,6 +67,9 @@ $Event(4719, Restart, function() {
             SetEventFlagID(1042369331, OFF);
             SetEventFlagID(1042369332, OFF);
             SetEventFlagID(1042369335, OFF);
+            SetEventFlagID(1037429250, OFF);
+            SetEventFlagID(11009315, OFF);
+            BatchSetEventFlags(11009305, 11009312, OFF);
             // Take the letter back and put the burial crow back on its bridge.
             RemoveItemFromPlayer(ItemType.Goods, 8156, 1);
             SetEventFlagID(1038437200, OFF);
