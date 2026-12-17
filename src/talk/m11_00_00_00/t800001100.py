@@ -49,6 +49,8 @@ def t800001100_x67():
         AddTalkListDataIf(ComparePlayerInventoryNumber(ItemType.Goods, 8181, CompareType.GreaterOrEqual, 1, False),
                           4, 28000001, -1)
         # test-only:begin
+        # action:21020005:"Receive equipment of champions" (stand-in label: hands over the second letter)
+        AddTalkListDataIf(not GetEventFlag(11007775), 7, 21020005, -1)
         # action:26000004:"Go back"
         AddTalkListData(8, 26000004, -1)
         # test-only:end
@@ -75,6 +77,9 @@ def t800001100_x67():
             """State 9,15"""
             assert t800001100_x68()
         # test-only:begin
+        elif GetTalkListEntryResult() == 7:
+            """State 22"""
+            assert t800001100_x4(lot1=11000775)
         elif GetTalkListEntryResult() == 8:
             """State 21"""
             SetEventFlag(1042369332, FlagState.On)
