@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Other xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>Region test shortcut start at Lower Capital Church</Name>
+  <Shape xsi:type="Sphere">
+    <Radius>8</Radius>
+  </Shape>
+  <Position>
+    <X>-217.9</X>
+    <Y>-65</Y>
+    <Z>-220.4</Z>
+  </Position>
+  <Rotation>
+    <X>0</X>
+    <Y>0</Y>
+    <Z>0</Z>
+  </Rotation>
+  <RegionID>557</RegionID>
+  <Unk40>0</Unk40>
+  <MapStudioLayer>4294967295</MapStudioLayer>
+  <UnkA />
+  <UnkB />
+  <UnkE08>255</UnkE08>
+  <MapID>-1</MapID>
+  <UnkS04>0</UnkS04>
+  <UnkS0C>-1</UnkS0C>
+  <EntityID>11002798</EntityID>
+</Other>
