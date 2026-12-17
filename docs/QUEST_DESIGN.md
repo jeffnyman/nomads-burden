@@ -72,9 +72,9 @@ That last point is deliberate. It costs me the "We meet again, it's me, Kalé" g
 
 **Needs building.**
 
-- The letter. The script takes a Gold-Pickled Fowl Foot as a stand-in. The real item is goods `8156`, whose description reads "A letter affixed to a graveyard crow's leg. Sought after by Kalé." **Recovered** item, **invented** location: it has to be put somewhere in Liurnia, on or near a crow.
+- The letter. The script takes a Gold-Pickled Fowl Foot as a stand-in. The real item is goods `8156`, whose description reads "A letter affixed to a graveyard crow's leg. Sought after by Kalé." **Recovered** item, **invented** location. The crow now stands on Gate Town Bridge, a few steps from the grace, and killing it gives you the letter. The bird is the game's carrier pigeon in the variant that has something tied to its leg (`NpcParam` `60720100`), which fits Kalé's "a letter fastened to its claw." The developers left a disabled pigeon in this same tile, down on a ledge below the bridge. I tried that spot first: it's awkward to reach and the bird flies off before you get there, so I moved it up onto the bridge. Once you have the letter the bird stops appearing. Item lot `1038430200`, event `1038432380` in `m60_38_43_00`.
 - Where he stands. One hint: a disabled merchant and mule placed in this tile (see the audit). **Inferred** at best.
-- The sign he leaves behind. **Invented.** Probably a readable message where his camp was.
+- The sign he leaves behind. **Recovered** text, **invented** placement. The game carries a message nothing uses: "I'm bound northways for Liurnia. May fate find us doing business again." (`BloodMsg` `7000`). It now sits where he sat at the Church of Elleh and appears once he's in Liurnia. The map entry is a copy of the one the developers left for him in Leyndell, so it shows the same phantom of him.
 - Menu labels for the four topics and the hand-in. **Invented** wording, kept as plain as the shipped ones. The developers left the label slots empty or missing, so I filled them:
 
   | Label | Text | Where it shows |

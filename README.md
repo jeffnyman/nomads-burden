@@ -13,8 +13,10 @@ Working in the game today:
 - At the Church of Elleh, Kalé's two unused conversations about the Great Caravan and about moving on.
 - His move to the Scenic Isle in Liurnia, with his mule.
 - His Liurnia conversation: the burial crow, the letter, the cryptogram, his roots.
+- The burial crow itself, on Gate Town Bridge, carrying the letter he wants.
+- The sign he leaves at the Church of Elleh once he's gone.
 
-Not there yet: a place to actually find the letter, the sign he leaves behind, and everything from Leyndell onward.
+Not there yet: everything from Leyndell onward.
 
 ## What's Recovered and What's Invented
 
@@ -82,7 +84,7 @@ The result lands in `mod\`. The script stops with an error if any step fails to 
 
 One thing you may see in the output: WitchyBND refuses to repack `regulation.bin` when the game is newer than the last version it was told about. The build handles that by working from a private copy of the tool under `.build_tmp\`, and it checks that every param table it touches survives a round trip untouched before it changes anything. Your installed WitchyBND is left alone.
 
-Add `-Test` to include a couple of test shortcuts: in Liurnia, Kalé's menu gains an entry that hands you the Burial Crow's Letter and one that sends him back to Elleh. A normal build leaves them out.
+Add `-Test` to include a couple of test shortcuts: in Liurnia, Kalé's menu gains an entry that sends him back to Elleh and resets the stage, the Gate Town Bridge grace is unlocked, and the map shows an unnamed marker where the crow stands. A normal build leaves them out.
 
 ### 4. Play
 

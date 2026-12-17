@@ -111,12 +111,15 @@ I haven't pinned down the exact ranges the game writes to the save file. What I'
 | 1037429252 | His mule in Liurnia: the same | common event 90005703, 90005704 | same |
 | 1037422715 | Mule in Liurnia was hit, play Kalé's reaction | common event 90005728 | nothing yet |
 | 1037422716 | Suppresses that reaction | nothing yet | common event 90005728 |
+| 1042369335 | Kalé has reached Liurnia. Shows his sign at the Church of Elleh, and stays on for good so the sign outlasts his later moves | event `common` 4719 | the sign's map entry in `m60_42_36_00` |
+| 1038437200 | The Burial Crow's Letter has been taken from the crow. It's the pickup flag of item lot `1038430200`, numbered like the other pickups in that tile | the item lot | event `m60_38_43_00` 1038432380 |
 
-Two more exist only in test builds (`build.ps1 -Test`) and are stripped from a normal one:
+One more exists only in test builds (`build.ps1 -Test`) and are is stripped from a normal one:
 
 | Flag ID | Purpose | Set By | Checked By |
 |---|---|---|---|
-| 1042369332 | Test menu "Go back": return him to Elleh and reset the Liurnia stage | talk `x60` | event `common` 4719 |
-| 1042369336 | Test menu: hand over the Burial Crow's Letter | talk `x60` | event `common` 1042363725 |
+| 1042369332 | Test menu "Go back": return him to Elleh, reset the Liurnia stage, take the letter back, and put the crow back | talk `x60` | event `common` 4719 |
+
+A test build also switches on `76222`, the game's own flag for the Gate Town Bridge grace, so the crow is one warp away.
 
 The mod also now sets stage flag `4706` (see the first table), which the shipped game never does.

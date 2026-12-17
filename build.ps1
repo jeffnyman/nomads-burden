@@ -494,7 +494,13 @@ if ($ParamFiles.Count -gt 0) {
             throw "WitchyBND cannot round-trip $($overlay.Name -replace '\.xml$', '') for this game version. Not safe to edit."
         }
 
-        $text = Merge-Param $vanillaXml ([System.IO.File]::ReadAllText($overlay.FullName))
+        # Param sources can carry test-only rows too, between two XML comment
+        # lines: <!-- test-only:begin --> and <!-- test-only:end -->.
+        $rows = [System.IO.File]::ReadAllText($overlay.FullName)
+        if (-not $Test) {
+            $rows = [regex]::Replace($rows, '(?ms)^[ \t]*<!-- test-only:begin -->.*?^[ \t]*<!-- test-only:end -->[^\n]*\n?', '')
+        }
+        $text = Merge-Param $vanillaXml $rows
         [System.IO.File]::WriteAllText("$param.xml", $text, $utf8)
         Remove-Item -Force -LiteralPath $param
         Invoke-Tool $WitchyBND @("--passive", "$param.xml") "Writing $($overlay.Name)"

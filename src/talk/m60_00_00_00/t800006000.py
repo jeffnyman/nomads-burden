@@ -256,8 +256,6 @@ def t800006000_x60():
         AddTalkListDataIf(ComparePlayerInventoryNumber(ItemType.Goods, 8156, CompareType.GreaterOrEqual, 1, False),
                           4, 28000000, -1)
         # test-only:begin
-        # action:21020005:"Receive equipment of champions"
-        AddTalkListDataIf(not GetEventFlag(1037429256), 7, 21020005, -1)
         # action:26000004:"Go back"
         AddTalkListData(8, 26000004, -1)
         # test-only:end
@@ -284,9 +282,6 @@ def t800006000_x60():
             """State 9,16"""
             assert t800006000_x62()
         # test-only:begin
-        elif GetTalkListEntryResult() == 7:
-            """State 20"""
-            SetEventFlag(1042369336, FlagState.On)
         elif GetTalkListEntryResult() == 8:
             """State 21"""
             SetEventFlag(1042369332, FlagState.On)
