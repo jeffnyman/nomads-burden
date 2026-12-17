@@ -1,6 +1,7 @@
 $Event(50, Default, function() {
     // test-only:begin
-    $InitializeEvent(0, 1042363725);
+    // Unlock the Gate Town Bridge grace, the nearest one to the burial crow.
+    SetEventFlagID(76222, ON);
     // test-only:end
 });
 
@@ -34,6 +35,10 @@ $Event(4719, Restart, function() {
             BatchSetNetworkconnectedEventFlags(4705, 4719, OFF);
             SetNetworkconnectedEventFlagID(4706, ON);
         }
+        // Once he is in Liurnia, his sign shows at the Church of Elleh.
+        if (EventFlag(4706)) {
+            SetEventFlagID(1042369335, ON);
+        }
         // test-only:begin
         // "Go back" in the test menu: return him to the Church of Elleh and
         // forget the departure and everything said in Liurnia.
@@ -43,6 +48,10 @@ $Event(4719, Restart, function() {
             SetEventFlagID(1042369330, OFF);
             SetEventFlagID(1042369331, OFF);
             SetEventFlagID(1042369332, OFF);
+            SetEventFlagID(1042369335, OFF);
+            // Take the letter back and put the burial crow back on its bridge.
+            RemoveItemFromPlayer(ItemType.Goods, 8156, 1);
+            SetEventFlagID(1038437200, OFF);
             BatchSetEventFlags(1037429255, 1037429267, OFF);
         }
         // test-only:end
@@ -52,15 +61,3 @@ L0:
     WaitFor(EventFlag(4718));
     RestartEvent();
 });
-
-// test-only:begin
-// Test menu: hand the player the Burial Crow's Letter.
-$Event(1042363725, Restart, function() {
-    EndIf(!PlayerIsInOwnWorld());
-    WaitFor(EventFlag(1042369336));
-    DirectlyGivePlayerItem(ItemType.Goods, 8156, 1042369336, 1);
-    WaitFixedTimeFrames(1);
-    SetEventFlagID(1042369336, OFF);
-    RestartEvent();
-});
-// test-only:end
