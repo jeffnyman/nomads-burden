@@ -102,12 +102,32 @@ That last point is deliberate. It costs me the "We meet again, it's me, Kalé" g
 
 **How he leaves: inferred from recovered code.** The Shunning-Grounds script has an event named "reunion under the royal capital, real-time transition" (`35003713`). It takes three flags: if the second is on, it sets the first, wakes event `4719`, and sets the third. Its arguments are gone because nothing starts it. The only flag that fits the second slot is `11009307`, set when the well conversation ends. So: once he's told you he's heading down the well, he's there the next time you enter the Shunning-Grounds.
 
+**Built so far.**
+
+- How he gets there. **Inferred.** Hearing "I'll be packing up shop again" in Liurnia sets `1037429263`, a flag nothing reads. Event `4719` now reads it and moves him from `4706` to `4707`, the next time either area loads.
+- Where he sits. **Inferred** from the one thing in the whole game's maps named after him: a message entry in Leyndell that reads "Seek the western edge of the main road" (`BloodMsg` `7110`), up on the main avenue a short walk south of the Avenue Balcony grace. He sits on the western side of the road right there, as character `11000705`, the ID the Leyndell event already expects. He uses `NpcParam` `32000134`, a Leyndell row for him that the game carries and never uses, and the talk script `t800001100` the developers left in the Leyndell bundle.
+- That message stays hidden while he sits beside it. Next to him it reads oddly, and it makes more sense as the sign he leaves when he moves on. I'm holding it for the next stage.
+- The sign he leaves in Liurnia. **Recovered** text, **invented** placement: "I'm bound northways for Leyndell. May fate find us doing business again." (`BloodMsg` `7100`), at the spot where he sat on the Scenic Isle.
+- His stock. He keeps the Church of Elleh shop, same as in Liurnia.
+- The menu labels, which were empty or missing. **Invented** wording:
+
+  | Label | Text | Used for |
+  |---|---|---|
+  | `28000011` | About the cryptogram | "It's pointing here, underneath the capital" |
+  | `28000012` | About the letter | The well conversation, after the hand-in |
+  | `28000001` | Sell the Burial Crow's Letter | The second hand-in |
+  | `28001002` | Sell the Burial Crow's Letter? | The confirmation prompt |
+  | `28001003` | I found it by a well | Your one answer to his question |
+
+- The hand-in takes goods `8181` now instead of the Exalted Flesh stand-in.
+- The gift. The script awards a Glowstone, which can't be what "not from my usual stock, but something rather more special" was meant to be. **Invented**: item lot `100420` is now a Larval Tear.
+- A map marker for him, shown once you've spoken to him there.
+
 **Needs building.**
 
 - The second letter, goods `8181`: "A letter written about the caravans. It seems to have been sent from the capital underground." His reaction puts it at a well. **Recovered** item, **inferred** location: the well in Leyndell that leads down to the Shunning-Grounds.
-- Your one answer to his question, which has no text. Given the above, something like "At the well." **Invented** wording.
-- The gift. The script awards a Glowstone, which can't be what "not from my usual stock, but something rather more special" was meant to be. **Invented**: a Larval Tear.
-- Where he stands. No hint survives.
+  It isn't placed in the world yet, so the hand-in and the gift can't be reached in play.
+- His move underground.
 
 ### Shunning-Grounds: The Reunion (`4708`)
 

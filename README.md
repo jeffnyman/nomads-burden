@@ -15,8 +15,9 @@ Working in the game today:
 - His Liurnia conversation: the burial crow, the letter, the cryptogram, his roots.
 - The burial crow itself, on Gate Town Bridge, carrying the letter he wants.
 - The sign he leaves at the Church of Elleh once he's gone.
+- His move to Leyndell, with a sign left on the Scenic Isle, and the start of his conversation there.
 
-Not there yet: everything from Leyndell onward.
+Not there yet: the second letter, and everything from the Shunning-Grounds onward.
 
 ## What's Recovered and What's Invented
 
@@ -84,7 +85,7 @@ The result lands in `mod\`. The script stops with an error if any step fails to 
 
 One thing you may see in the output: WitchyBND refuses to repack `regulation.bin` when the game is newer than the last version it was told about. The build handles that by working from a private copy of the tool under `.build_tmp\`, and it checks that every param table it touches survives a round trip untouched before it changes anything. Your installed WitchyBND is left alone.
 
-Add `-Test` to include a couple of test shortcuts: in Liurnia, Kalé's menu gains an entry that sends him back to Elleh and resets the stage, the Gate Town Bridge grace is unlocked, and the map shows an unnamed marker where the crow stands. A normal build leaves them out.
+Add `-Test` to include a couple of test shortcuts: in Liurnia and Leyndell, Kalé's menu gains an entry that sends him back to Elleh and resets the quest, the Gate Town Bridge and Avenue Balcony graces are unlocked, the Academy of Raya Lucaria counts as discovered, and the map shows unnamed markers where the crow stands and where Kalé sits in Leyndell. A normal build leaves them out.
 
 ### 4. Play
 
