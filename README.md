@@ -19,8 +19,9 @@ Working in the game today:
 
 - The second letter, on a pigeon in Leyndell, and the gift he gives you for it. The pigeon stands by the well in the lower city that leads down to the Shunning-Grounds.
 - His move under the capital and the reunion there.
+- His prayer at the Three Fingers' door, and his death there.
 
-Not there yet: his last two stages, at the Three Fingers.
+Not there yet: what happens to the quest if you burn the Erdtree before he leaves Leyndell.
 
 ## What's Recovered and What's Invented
 

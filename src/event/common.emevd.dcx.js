@@ -72,8 +72,20 @@ $Event(4719, Restart, function() {
             BatchSetNetworkconnectedEventFlags(4705, 4719, OFF);
             SetNetworkconnectedEventFlagID(4708, ON);
         }
+        // You have heard him out and walked toward the Three Fingers: he
+        // goes to the door to pray.
+        if (EventFlag(4708) && EventFlag(35009261)) {
+            BatchSetNetworkconnectedEventFlags(4705, 4719, OFF);
+            SetNetworkconnectedEventFlagID(4709, ON);
+        }
+        // You have heard him pray and the place has loaded again: he has
+        // been through the door, and it burned him.
+        if (EventFlag(4709) && EventFlag(35009260)) {
+            BatchSetNetworkconnectedEventFlags(4705, 4719, OFF);
+            SetNetworkconnectedEventFlagID(4710, ON);
+        }
         // Once he is under the capital, all three of his signs show.
-        if (EventFlag(4708)) {
+        if (AnyBatchEventFlags(4708, 4710)) {
             SetEventFlagID(1042369335, ON);
             SetEventFlagID(1037429250, ON);
             SetEventFlagID(11009315, ON);
@@ -105,6 +117,9 @@ $Event(4719, Restart, function() {
             BatchSetEventFlags(11009305, 11009312, OFF);
             SetEventFlagID(35009258, OFF);
             BatchSetEventFlags(35009254, 35009257, OFF);
+            BatchSetEventFlags(35009259, 35009261, OFF);
+            SetEventFlagID(35009250, OFF);
+            SetEventFlagID(35009270, OFF);
             // Take the second letter and the gift's pickup flag back, and
             // put the pigeon back by the well.
             RemoveItemFromPlayer(ItemType.Goods, 8181, 1);
