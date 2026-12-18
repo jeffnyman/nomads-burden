@@ -93,9 +93,9 @@ Tile `m60_37_42_00`, Scenic Isle and Laskyar Ruins. Only the talk script referen
 | 35009256 | Heard "I think it's time we parted ways" | talk `x74` | talk `x74` |
 | 35009257 | Heard his apology | talk `x74` | talk `x74` |
 | 35002710 | Three Fingers prayer is currently playing | talk `x76` | talk `x76` |
-| 35009250 | Set by the "in front of the Three Fingers" transition. Purpose unverified | event `m35_00_00_00` 35003714 | nothing found |
-| 35009261 | Set by the same transition. Purpose unverified | event `m35_00_00_00` 35003714 | nothing found |
-| 35009270 | Dying lines have played | talk `x47` | nothing found |
+| 35009250 | Set by the "in front of the Three Fingers" transition, a moment after `35009261`. Purpose unverified | event `m35_00_00_00` 35003714 | nothing found |
+| 35009261 | Request: move him to the door to pray. The developers set it and read it nowhere; this mod reads it | event `m35_00_00_00` 35003714 | event `common` 4719 |
+| 35009270 | Dying lines have played. This mod hands it to the developers' death event as its lost argument | talk `x47` | event `m35_00_00_00` 35003715 |
 
 ## Flags This Mod Adds
 
@@ -117,6 +117,9 @@ I haven't pinned down the exact ranges the game writes to the save file. What I'
 | 11007776 | Kalé's gift has been received. Pickup flag of item lot `100420`, replacing the placeholder's `400042` | the item lot | the item lot |
 | 35009258 | Request: move him under the capital. First argument of event `35003713` | event `m35_00_00_00` 35003713 | event `common` 4719 |
 | 35009252 | Kalé under the capital: hit counter for turning hostile | common event 90005703, 90005704 | same |
+| 35009253 | Kalé praying at the door: the same | common event 90005703, 90005704 | same |
+| 35009259 | You have been close enough to hear him pray. The developers' own prayer flag (`35002710`) is cleared on every pass, so this is the one that lasts | talk `x76` | event `m35_00_00_00` 35003716 |
+| 35009260 | Request: move him from praying to dying. Set when the Shunning-Grounds load after `35009259` | event `m35_00_00_00` 35003716 | event `common` 4719 |
 | 1038437200 | The Burial Crow's Letter has been taken from the crow. It's the pickup flag of item lot `1038430200`, numbered like the other pickups in that tile | the item lot | event `m60_38_43_00` 1038432380 |
 
 Two more exist only in test builds (`build.ps1 -Test`) and are stripped from a normal one:
@@ -126,9 +129,12 @@ Two more exist only in test builds (`build.ps1 -Test`) and are stripped from a n
 | 1042369332 | Test menu "Go back": return him to Elleh, reset the Liurnia and Leyndell stages, take the letter back, and put the crow back | talk `x60`, `x67` | event `common` 4719 |
 | (label `21020005`) | Not a flag: in a test build Kalé's Leyndell menu has a "Receive equipment of champions" entry that hands over the second letter | talk `x67` | |
 | 1042369336 | One-time repair for my test save: brings him back if an early build dropped him down the shaft | event `common` 4719 | same |
+| 1042369337 | One-time reset for my test save: forgets what he has said in the reunion, so the flame can be taken before he heads for the door | event `m35_00_00_00` 35003717 | same |
 
 A test build also switches on three of the game's own flags: `76222`, the Gate Town Bridge grace, so the crow is one warp away; `71104`, the Avenue Balcony grace in Leyndell, so he is too; and `62200`, the Academy of Raya Lucaria's map discovery, which his last Liurnia topic waits for. Under the capital it switches on the Cathedral of the Forsaken and Frenzied Flame Proscription graces (`73500`, `73504`), counts the cathedral's boss as beaten (`35000800`), and opens Morgott's seal (`35000504`). In Leyndell it also switches on the Lower Capital Church grace (`71103`) and clears `11007775` on every load, so the pigeon is always back. The player can't be hurt in Leyndell or under the capital.
 
 One more test aid: stand where you arrive at the Lower Capital Church grace for a few seconds and you're carried to the pigeon (event `11003728` in `m11_00_00_00`). It uses two map points, entities `11002798` and `11002799`. The points themselves are in every build, because map files have no test-only marking yet, but nothing in a normal build refers to them.
 
-The mod also now sets stage flags `4706`, `4707`, and `4708` (see the first table), which the shipped game never does.
+The mod also now sets stage flags `4706` through `4710` (see the first table), which the shipped game never does.
+
+The area in front of the Three Fingers' door that event `35003714` watches is a map point this mod adds, entity `35002715`.

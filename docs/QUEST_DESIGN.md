@@ -150,7 +150,6 @@ There's no shop in this stage. That's the developers' choice, and it's the emoti
 - The developers' stub event `35003710` ("NPC initialization, reunion under the royal capital") only hid him. It now shows him while `4708` is on, following the Church of Elleh event.
 - Worth knowing: that shaft is behind Morgott's seal, so in a normal game you can't reach him here until Morgott is beaten.
 
-**Needs building.** The trigger area for the move to the Three Fingers.
 
 ### Shunning-Grounds: Praying (`4709`)
 
@@ -162,6 +161,14 @@ The developers' name for this state is "in front of the Three Fingers," so he's 
 
 One thing to check in testing: Hyetta ends her own quest at that same door.
 
+**Built.**
+
+- The area. Event `35003714` is started again with a map point of my own as its argument (entity `35002715`): everything within 22 m of the door. That's far enough out that he's already there when the door comes into view, and far enough from the grace that you don't trip it by resting. Event `4719` reads the request flag and moves him from `4708` to `4709`. This happens while you walk, the way the developers' name for the event says it should, so he's gone from the grace and at the door in the same moment.
+- Where he stands. **Inferred.** Four meters in front of the door, facing it. He is character `35000711`, the second of the three IDs the developers reserved. The developers' stub event `35003711` now shows him while `4709` is on.
+- His pose. **Recovered**, in a roundabout way. His model has eighteen resting poses with no names. Two of them are him standing in prayer, and they carry the same markers as the gesture his dying speech uses, which is how I found them. He uses the first, `930005`.
+- The prayer needed one line added to the main loop of his script: the branch that runs it was sitting there unreachable.
+- The move to dying. A new flag (`35009259`) records that you've been close enough to hear him. A small new event (`35003716`) checks it whenever the Shunning-Grounds load and asks event `4719` to move him to `4710`. Resting at the grace counts as a load.
+
 ### Shunning-Grounds: Dying (`4710`)
 
 **Recovered.** The conversation in `x47`, again in two versions.
@@ -172,6 +179,24 @@ If you do carry it, the script plays a stand-in line from the Church of Elleh. C
 
 **How it ends: inferred from recovered code.** Both versions set flag `35009270` when he finishes speaking, and nothing reads it. Event `35003715`, "death execution," waits on a flag argument and then kills its character two seconds later. Those two halves fit together.
 
+**Built.**
+
+- He lies where he prayed, in front of the door. He is character `35000712`, the third reserved ID, shown by the developers' stub event `35003712` while `4710` is on. His pose is `930007`, the first of three on-the-ground poses that share their markers with his dying gesture.
+- The stand-in line is replaced by conversation 800072.
+- Event `35003715` is started with him and `35009270` as its arguments. He dies two seconds after his last line and leaves his clothes behind. His bell bearing comes from the same item lot as at the Church of Elleh, so you get it here only if you don't already have it.
+
+### The Three Beats, Side by Side
+
+The ending is three beats, and each has a version for a player who carries the Frenzied Flame and one for a player who doesn't. It took me a while to see this, so here it is in one place.
+
+| Beat | Without the flame | With the flame |
+|---|---|---|
+| Reunion, by the grace | "Did you see? What they did to my ancestors?" and the refusal to trade | "You've inherited the flame of frenzy! Oh, that's it... That's what I need..." |
+| Prayer, at the door | "O Three Fingers, throw wide the door." | The same |
+| Dying, at the door | "I was not... a suitable home," then how to reach the door yourself | "Dear Lord, Lord of Chaos..." |
+
+Either version of the reunion sends him to the door. You can also change columns partway by taking the flame between beats.
+
 ## The Whole Thing in One Table
 
 | Move | Trigger | Label |
@@ -179,7 +204,7 @@ If you do carry it, the script plays a stand-in line from the Church of Elleh. C
 | Elleh to Liurnia | You hear the departure notice (800011), offered after the Great Caravan conversation and discovering Liurnia | Invented |
 | Liurnia to Leyndell | You hear "I'll be packing up shop again," offered after discovering the Academy of Raya Lucaria. Sets `1037429263` | Gate recovered, link inferred |
 | Leyndell to the reunion | You enter the Shunning-Grounds after the well conversation (`11009307`), through event `35003713` | Event recovered, arguments inferred |
-| Reunion to praying | You enter the area by the Three Fingers after his speech, through event `35003714` | Recovered, apart from the area |
+| Reunion to praying | You come within 22 m of the Three Fingers' door after his speech, through event `35003714` | Recovered, apart from the area |
 | Praying to dying | You've heard the prayer, then the world reloads | Invented |
 | Liurnia or Leyndell straight to the reunion | The capital has burned | Invented |
 | Dying to dead | He finishes speaking (`35009270`), through event `35003715` | Event recovered, arguments inferred |
