@@ -17,7 +17,7 @@ Working in the game today:
 - The sign he leaves at the Church of Elleh once he's gone.
 - His move to Leyndell, with a sign left on the Scenic Isle, and the start of his conversation there.
 
-- The second letter, on a pigeon in Leyndell, and the gift he gives you for it. The pigeon is meant to stand by the well and doesn't yet: see the Leyndell section of the quest design.
+- The second letter, on a pigeon in Leyndell, and the gift he gives you for it. The pigeon stands by the well in the lower city that leads down to the Shunning-Grounds.
 - His move under the capital and the reunion there.
 
 Not there yet: his last two stages, at the Three Fingers.

@@ -5,9 +5,9 @@
   <InstanceID>9000</InstanceID>
   <SibPath />
   <Position>
-    <X>-139.5</X>
-    <Y>-44.5</Y>
-    <Z>-178.5</Z>
+    <X>-245.2</X>
+    <Y>-64.6</Y>
+    <Z>-154.6</Z>
   </Position>
   <Rotation>
     <X>0</X>
@@ -135,7 +135,7 @@
   <UnkT15>false</UnkT15>
   <PlatoonID>0</PlatoonID>
   <CharaInitID>-1</CharaInitID>
-  <CollisionPartName>h005100</CollisionPartName>
+  <CollisionPartName>h007900</CollisionPartName>
   <UnkT24>-1</UnkT24>
   <UnkT28>0</UnkT28>
   <ChrActivateCondParamID>0</ChrActivateCondParamID>
