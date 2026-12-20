@@ -44,8 +44,8 @@ The developers' pattern for changing stage is consistent across the game, and I'
 
 My proposal:
 
-1. Once you've heard all three "About Kalé" topics, the menu offers the Great Caravan conversation (800013, then 800014).
-2. Once you've heard that and have discovered Liurnia, the menu offers the departure notice (800011). I'll use a map discovery flag for this, the same kind of gate the developers used, and pick the exact one during implementation.
+1. Once you've heard all three "About Kalé" topics and come back after a rest, the menu offers the Great Caravan conversation (800013, then 800014). His "Ah, by the way..." lands better on a fresh visit than on the heels of the last topic.
+2. Once you've heard that, come back after another rest, and have discovered Liurnia, the menu offers the departure notice (800011). The rests use the developers' own "heard a topic this visit" flag (`1042362714`), which already paces his first two topics. I'll use a map discovery flag for this, the same kind of gate the developers used, and pick the exact one during implementation.
 3. Hearing the notice sets a request flag. On the next reload, event `4719` moves him to `4706`.
 4. If you never talk to him about himself, he never leaves. A player who ignores the quest sees no change from the shipped game.
 
@@ -100,7 +100,7 @@ That last point is deliberate. It costs me the "We meet again, it's me, Kalé" g
 3. With the second letter in hand, you give it to him for another 2,000 runes. He asks: "Where...did you find this letter?" You have exactly one answer available.
 4. "I can't imagine how it ended up there... But the well might just lead under the capital." He gives you a gift and hopes you'll join him at the Great Caravan.
 
-**How he leaves: inferred from recovered code.** The Shunning-Grounds script has an event named "reunion under the royal capital, real-time transition" (`35003713`). It takes three flags: if the second is on, it sets the first, wakes event `4719`, and sets the third. Its arguments are gone because nothing starts it. The only flag that fits the second slot is `11009307`, set when the well conversation ends. So: once he's told you he's heading down the well, he's there the next time you enter the Shunning-Grounds.
+**How he leaves: inferred from recovered code.** The Shunning-Grounds script has an event named "reunion under the royal capital, real-time transition" (`35003713`). It takes three flags: if the second is on, it sets the first, wakes event `4719`, and sets the third. Its arguments are gone because nothing starts it. The only flag that fits the second slot is `11009307`, set when the well conversation ends. So: once he's told you he's heading down the well, he's there the next time you enter the Shunning-Grounds. That alone leaves him sitting on the main road if you rest in Leyndell and look for him there, so a small event of mine (`11003728`) makes the same request whenever Leyndell loads.
 
 **Built so far.**
 
@@ -163,7 +163,7 @@ One thing to check in testing: Hyetta ends her own quest at that same door.
 
 **Built.**
 
-- The area. Event `35003714` is started again with a map point of my own as its argument (entity `35002715`): everything within 22 m of the door. That's far enough out that he's already there when the door comes into view, and far enough from the grace that you don't trip it by resting. Event `4719` reads the request flag and moves him from `4708` to `4709`. This happens while you walk, the way the developers' name for the event says it should, so he's gone from the grace and at the door in the same moment.
+- The area. Event `35003714` is started again with a map point of my own as its argument (entity `35002715`): everything within 22 m of the door. That's far enough out that he's already there when the door comes into view, and far enough from the grace that you don't trip it by resting. Event `4719` reads the request flag and moves him from `4708` to `4709`. This happens while you walk, the way the developers' name for the event says it should, so he's gone from the grace and at the door in the same moment. If you leave and come back instead, or rest at the grace, a small event of mine (`35003719`) makes the same request when the Shunning-Grounds load, so he isn't still sitting where you left him.
 - Where he stands. **Inferred.** Four meters in front of the door, facing it. He is character `35000711`, the second of the three IDs the developers reserved. The developers' stub event `35003711` now shows him while `4709` is on.
 - His pose. **Recovered**, in a roundabout way. His model has eighteen resting poses with no names. Two of them are him standing in prayer, and they carry the same markers as the gesture his dying speech uses, which is how I found them. He uses the first, `930005`.
 - The prayer needed one line added to the main loop of his script: the branch that runs it was sitting there unreachable.
@@ -201,7 +201,7 @@ Either version of the reunion sends him to the door. You can also change columns
 
 | Move | Trigger | Label |
 |---|---|---|
-| Elleh to Liurnia | You hear the departure notice (800011), offered after the Great Caravan conversation and discovering Liurnia | Invented |
+| Elleh to Liurnia | You hear the departure notice (800011), offered a rest after the Great Caravan conversation, once you've discovered Liurnia | Invented |
 | Liurnia to Leyndell | You hear "I'll be packing up shop again," offered after discovering the Academy of Raya Lucaria. Sets `1037429263` | Gate recovered, link inferred |
 | Leyndell to the reunion | You enter the Shunning-Grounds after the well conversation (`11009307`), through event `35003713` | Event recovered, arguments inferred |
 | Reunion to praying | You come within 22 m of the Three Fingers' door after his speech, through event `35003714` | Recovered, apart from the area |
@@ -233,7 +233,7 @@ A running list, so the scope is honest. No flag numbers yet. I still have to con
 | Two letters placed in the world | Goods `8156` and `8181`, with their names repaired |
 | Three `TalkParam` rows | The voiced lines that have none |
 | Eleven menu labels | Six blank, five missing |
-| Five characters and two mules, at most | Liurnia, Leyndell, and the three Shunning-Grounds states |
+| Five characters and two mules | Liurnia, Leyndell, and the three Shunning-Grounds states. The mules stand with him in Liurnia and Leyndell |
 
 Everything else is reconnecting what's already there.
 

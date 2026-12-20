@@ -13,6 +13,7 @@ $Event(0, Default, function() {
     $InitializeEvent(0, 35003714, 35002715);
     $InitializeEvent(0, 35003716);
     $InitializeEvent(0, 35003718);
+    $InitializeEvent(0, 35003719);
     $InitializeEvent(0, 35003711, 35000711);
     $InitializeCommonEvent(0, 90005704, 35000711, 4701, 4700, 35009253, 3);
     $InitializeCommonEvent(0, 90005703, 35000711, 4701, 4702, 35009253, 4701, 4700, 4704, -1);
@@ -163,6 +164,19 @@ $Event(35003718, Restart, function() {
     EndIf(!PlayerIsInOwnWorld());
     EndIf(!EventFlag(118));
     EndIf(!(EventFlag(4706) || EventFlag(4707)));
+    SetEventFlagID(4718, ON);
+    EndEvent();
+});
+
+// NPC800 Red-Eyed Merchant Kalé, in front of the Three Fingers, transition on load
+// He has said his piece by the grace. If you come back later instead of
+// walking on to the door, he has gone ahead of you.
+$Event(35003719, Restart, function() {
+    WaitFixedTimeFrames(1);
+    EndIf(!PlayerIsInOwnWorld());
+    EndIf(!EventFlag(4708));
+    EndIf(!(EventFlag(35009254) || EventFlag(35009255)));
+    SetEventFlagID(35009261, ON);
     SetEventFlagID(4718, ON);
     EndEvent();
 });
