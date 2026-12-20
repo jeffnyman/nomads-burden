@@ -43,6 +43,7 @@ Listed so the restoration doesn't break them. This is not the complete set of `1
 | 1042362713 | Shop visit already counted this session | talk `x54` | talk `x54` |
 | 1042369306, 1042369307, 1042369314 | Tracks whether you bought the Crafting Kit after his recommendation | talk `x51` | talk `x57` |
 | 1042369313, 1042369315, 1042369317 | "About Kalé" topics one, two, and three have been heard | talk `x55` | talk `x56` |
+| 1042362714 | Heard a topic during this visit. Vanilla: set by topic one, and holds topic two back until you've rested. This mod also sets it on topic three and on the Great Caravan conversation, so each of his two new topics waits for a rest | talk `x55` | talk `x56` |
 | 1042369319, 1042369321, 1042369322 | Which "About Kalé" topic the menu offers next | talk `x56` | talk `x51`, `x55` |
 | 1042369320, 1042369325 | Menu offers "About the howling in Mistwood" or "About Blaidd" | talk `x80` | talk `x51`, `x81` |
 | 1042369328, 1042369329 | The Mistwood and Blaidd topics have been heard | talk `x81` | talk `x80` |
@@ -95,7 +96,7 @@ Tile `m60_37_42_00`, Scenic Isle and Laskyar Ruins. Only the talk script referen
 | 35009257 | Heard his apology | talk `x74` | talk `x74` |
 | 35002710 | Three Fingers prayer is currently playing | talk `x76` | talk `x76` |
 | 35009250 | Set by the "in front of the Three Fingers" transition, a moment after `35009261`. Purpose unverified | event `m35_00_00_00` 35003714 | nothing found |
-| 35009261 | Request: move him to the door to pray. The developers set it and read it nowhere; this mod reads it | event `m35_00_00_00` 35003714 | event `common` 4719 |
+| 35009261 | Request: move him to the door to pray. The developers set it and read it nowhere; this mod reads it, and also sets it when the Shunning-Grounds load after his reunion speech | events `m35_00_00_00` 35003714, 35003719 | event `common` 4719 |
 | 35009270 | Dying lines have played. This mod hands it to the developers' death event as its lost argument | talk `x47` | event `m35_00_00_00` 35003715 |
 
 ## Flags This Mod Adds
@@ -112,11 +113,14 @@ I haven't pinned down the exact ranges the game writes to the save file. What I'
 | 1037429252 | His mule in Liurnia: the same | common event 90005703, 90005704 | same |
 | 1037422715 | Mule in Liurnia was hit, play Kalé's reaction | common event 90005728 | nothing yet |
 | 1037422716 | Suppresses that reaction | nothing yet | common event 90005728 |
+| 11009316 | His mule in Leyndell: hit counter for turning hostile | common event 90005703, 90005704 | same |
+| 11002716 | Mule in Leyndell was hit, play Kalé's reaction | common event 90005728 | nothing yet |
+| 11002717 | Suppresses that reaction | nothing yet | common event 90005728 |
 | 1042369335 | Kalé has reached Liurnia. Shows his sign at the Church of Elleh, and stays on for good so the sign outlasts his later moves | event `common` 4719 | the sign's map entry in `m60_42_36_00` |
 | 1037429250 | Kalé has reached Leyndell. Shows his sign on the Scenic Isle | event `common` 4719 | the sign's map entry in `m60_37_42_00` |
 | 11007775 | The second letter has been taken from the pigeon by the well. Pickup flag of item lot `11000775` | the item lot | event `m11_00_00_00` 11003727 |
 | 11007776 | Kalé's gift has been received. Pickup flag of item lot `100420`, replacing the placeholder's `400042` | the item lot | the item lot |
-| 35009258 | Request: move him under the capital. First argument of event `35003713` | event `m35_00_00_00` 35003713 | event `common` 4719 |
+| 35009258 | Request: move him under the capital. First argument of event `35003713`. This mod also sets it when Leyndell loads after the well conversation | event `m35_00_00_00` 35003713; event `m11_00_00_00` 11003728 | event `common` 4719 |
 | 35009252 | Kalé under the capital: hit counter for turning hostile | common event 90005703, 90005704 | same |
 | 35009253 | Kalé praying at the door: the same | common event 90005703, 90005704 | same |
 | 35009259 | You have been close enough to hear him pray. The developers' own prayer flag (`35002710`) is cleared on every pass, so this is the one that lasts | talk `x76` | event `m35_00_00_00` 35003716 |
@@ -133,9 +137,8 @@ Two more exist only in test builds (`build.ps1 -Test`) and are stripped from a n
 | 1042369337 | One-time reset for my test save: forgets what he has said in the reunion, so the flame can be taken before he heads for the door | event `m35_00_00_00` 35003717 | same |
 
 A test build also switches on three of the game's own flags: `76222`, the Gate Town Bridge grace, so the crow is one warp away; `71104`, the Avenue Balcony grace in Leyndell, so he is too; and `62200`, the Academy of Raya Lucaria's map discovery, which his last Liurnia topic waits for. Under the capital it switches on the Cathedral of the Forsaken and Frenzied Flame Proscription graces (`73500`, `73504`), counts the cathedral's boss as beaten (`35000800`), and opens Morgott's seal (`35000504`). In Leyndell it also switches on the Lower Capital Church grace (`71103`) and clears `11007775` on every load, so the pigeon is always back. The player can't be hurt in Leyndell or under the capital.
-
-One more test aid: stand where you arrive at the Lower Capital Church grace for a few seconds and you're carried to the pigeon (event `11003728` in `m11_00_00_00`). It uses two map points, entities `11002798` and `11002799`. The points themselves are in every build, because map files have no test-only marking yet, but nothing in a normal build refers to them.
-
 The mod also now sets stage flags `4706` through `4710` (see the first table), which the shipped game never does.
 
 The area in front of the Three Fingers' door that event `35003714` watches is a map point this mod adds, entity `35002715`.
+
+His mule in Leyndell is entity `11000706`. A new event, `11003729` in `m11_00_00_00`, shows it for as long as he's there.

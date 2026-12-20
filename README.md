@@ -15,12 +15,16 @@ Working in the game today:
 - His Liurnia conversation: the burial crow, the letter, the cryptogram, his roots.
 - The burial crow itself, on Gate Town Bridge, carrying the letter he wants.
 - The sign he leaves at the Church of Elleh once he's gone.
-- His move to Leyndell, with a sign left on the Scenic Isle, and the start of his conversation there.
-
+- His move to Leyndell, mule and all, with a sign left on the Scenic Isle, and the start of his conversation there.
 - The second letter, on a pigeon in Leyndell, and the gift he gives you for it. The pigeon stands by the well in the lower city that leads down to the Shunning-Grounds.
 - His move under the capital and the reunion there.
 - His prayer at the Three Fingers' door, and his death there.
 - If you burn the Erdtree before he's done in Leyndell, he skips that stage and goes straight under the capital.
+
+Two things worth knowing before you go looking for him:
+
+- He takes his time at Elleh. Each of his topics there waits for you to rest and come back, and he won't talk about leaving until you've found a site of grace in Liurnia.
+- The way down to where he ends up is behind the altar in the Cathedral of the Forsaken, and the game keeps that sealed until you've beaten Morgott. That's the game's rule, not mine.
 
 ## What's Recovered and What's Invented
 
@@ -88,7 +92,7 @@ The result lands in `mod\`. The script stops with an error if any step fails to 
 
 One thing you may see in the output: WitchyBND refuses to repack `regulation.bin` when the game is newer than the last version it was told about. The build handles that by working from a private copy of the tool under `.build_tmp\`, and it checks that every param table it touches survives a round trip untouched before it changes anything. Your installed WitchyBND is left alone.
 
-Add `-Test` to include a couple of test shortcuts: in Liurnia and Leyndell, Kalé's menu gains an entry that sends him back to Elleh and resets the quest, several graces along the route are unlocked, the Academy of Raya Lucaria counts as discovered, the map shows unnamed markers where the birds stand and where Kalé sits in Leyndell, nothing in Leyndell or under the capital can hurt you, and standing by the Lower Capital Church grace carries you to the pigeon. The full list is at the end of [docs/EVENT_FLAGS.md](docs/EVENT_FLAGS.md). A normal build leaves them out.
+Add `-Test` to include a couple of test shortcuts: in Liurnia and Leyndell, Kalé's menu gains an entry that sends him back to Elleh and resets the quest, several graces along the route are unlocked, the Academy of Raya Lucaria counts as discovered, the map shows unnamed markers where the birds stand and where Kalé sits in Leyndell, and nothing in Leyndell or under the capital can hurt you. The full list is at the end of [docs/EVENT_FLAGS.md](docs/EVENT_FLAGS.md). A normal build leaves them out.
 
 ### 4. Play
 
