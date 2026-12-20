@@ -100,7 +100,9 @@ A player who already heard the well conversation is fine. That trigger lives in 
 
 A throws away the ending for a player who did nothing wrong. C invents the most and fits his dialogue the worst. B invents one rule and keeps the most recorded material reachable, which is the same reasoning that settled decision 2.
 
-Two things I haven't verified yet and need to before building this: which flag the game uses for the burned capital, and whether the Shunning-Grounds can still be entered for the first time after the burn or only by traveling to a site of grace found earlier. If it's the second, B still helps anyone who'd already been down there.
+**Built.** The flag is `118`: the game's own "Erdtree in flames" event sets it at the moment it swaps Leyndell for the Ashen Capital. With it on, event `4719` sends a Kalé who is in Leyndell straight to the reunion, and a Kalé who packs up in Liurnia passes through the Leyndell stage and out of it in the same breath. A small event in the Shunning-Grounds (`35003718`) asks `4719` to look again whenever you arrive down there.
+
+One thing I still haven't verified: whether the Shunning-Grounds can be entered for the first time after the burn, or only by traveling to a site of grace found earlier. If it's the second, B still helps anyone who'd already been down there.
 
 ## 5. Where Kalé Stands in Liurnia, Given Patches
 

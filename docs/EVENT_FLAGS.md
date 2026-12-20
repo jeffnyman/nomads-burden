@@ -25,8 +25,9 @@ These belong to `common` event `4719`, which the developers named "Kalé, charac
 | 4706 | Stage: Liurnia (inferred) | nothing in the shipped game; this mod, in event `common` 4719 | events `m60_43_37_00` 1043373700, 1043373703, 1043373705 |
 | 4707 | Stage: Leyndell | nothing in the shipped game; this mod, in event `common` 4719 | event `m11_00_00_00` 11003725; events in `m60_43_37_00`; talk `x52` |
 | 4708 | Stage: Shunning-Grounds, reunion (inferred) | nothing in the shipped game; this mod, in event `common` 4719 | event `m35_00_00_00` 35003713 |
-| 4709 | Stage: Shunning-Grounds, praying to the Three Fingers | nothing | talk `x42`; event `m35_00_00_00` 35003713 |
-| 4710 | Stage: Shunning-Grounds, dying (inferred) | nothing | events `m35_00_00_00` 35003713, 35003714 |
+| 4709 | Stage: Shunning-Grounds, praying to the Three Fingers | nothing in the shipped game; this mod, in event `common` 4719 | talk `x42`; event `m35_00_00_00` 35003713 |
+| 4710 | Stage: Shunning-Grounds, dying (inferred) | nothing in the shipped game; this mod, in event `common` 4719 | events `m35_00_00_00` 35003713, 35003714 |
+| 118 | The capital has burned. Vanilla: set by `common` event 900 after the Erdtree is set alight, when Leyndell becomes the Ashen Capital. This mod only reads it | event `common` 900 | event `common` 4719; event `m35_00_00_00` 35003718 |
 | 4717 | Asleep at Elleh while Ranni is present | event `common` 4719 | talk `x42`; events in `m60_42_36_00` |
 | 4718 | Request: re-run the state transition event | events in `m60_42_36_00`, `m35_00_00_00`, `common` | event `common` 4719 |
 

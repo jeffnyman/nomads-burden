@@ -12,6 +12,7 @@ $Event(0, Default, function() {
     $InitializeCommonEvent(0, 90005702, 35000710, 4703, 4700, 4704);
     $InitializeEvent(0, 35003714, 35002715);
     $InitializeEvent(0, 35003716);
+    $InitializeEvent(0, 35003718);
     $InitializeEvent(0, 35003711, 35000711);
     $InitializeCommonEvent(0, 90005704, 35000711, 4701, 4700, 35009253, 3);
     $InitializeCommonEvent(0, 90005703, 35000711, 4701, 4702, 35009253, 4701, 4700, 4704, -1);
@@ -150,6 +151,18 @@ $Event(35003716, Restart, function() {
     EndIf(!EventFlag(4709));
     EndIf(!EventFlag(35009259));
     SetEventFlagID(35009260, ON);
+    SetEventFlagID(4718, ON);
+    EndEvent();
+});
+
+// NPC800 Red-Eyed Merchant Kalé, the capital has burned, transition on load
+// The Leyndell he sat in is gone, or he packed up in Liurnia with nowhere
+// left to go. Ask event 4719 to look again, so he is down here instead.
+$Event(35003718, Restart, function() {
+    WaitFixedTimeFrames(1);
+    EndIf(!PlayerIsInOwnWorld());
+    EndIf(!EventFlag(118));
+    EndIf(!(EventFlag(4706) || EventFlag(4707)));
     SetEventFlagID(4718, ON);
     EndEvent();
 });
