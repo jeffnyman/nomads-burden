@@ -72,6 +72,12 @@ $Event(4719, Restart, function() {
             BatchSetNetworkconnectedEventFlags(4705, 4719, OFF);
             SetNetworkconnectedEventFlagID(4708, ON);
         }
+        // The capital has burned, and the Leyndell he was in, or was about
+        // to move to, is gone. He finds his own way under it.
+        if (EventFlag(4707) && EventFlag(118)) {
+            BatchSetNetworkconnectedEventFlags(4705, 4719, OFF);
+            SetNetworkconnectedEventFlagID(4708, ON);
+        }
         // You have heard him out and walked toward the Three Fingers: he
         // goes to the door to pray.
         if (EventFlag(4708) && EventFlag(35009261)) {
