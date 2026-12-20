@@ -158,6 +158,8 @@ def t800006000_x55():
         assert t800006000_x31(text2=80001400, mode4=1)
         """State 16"""
         SetEventFlag(1042369330, FlagState.On)
+        """State 25"""
+        SetEventFlag(1042362714, FlagState.On)
     elif GetEventFlag(1042369334):
         """State 17"""
         if not GetEventFlag(60830):
@@ -194,6 +196,8 @@ def t800006000_x55():
         assert t800006000_x31(text2=80001200, mode4=1)
         """State 8"""
         SetEventFlag(1042369317, FlagState.On)
+        """State 26"""
+        SetEventFlag(1042362714, FlagState.On)
     """State 12"""
     return 0
 
@@ -214,10 +218,11 @@ def t800006000_x56():
     elif GetEventFlag(1042369315) and not GetEventFlag(1042369317):
         """State 5"""
         SetEventFlag(1042369322, FlagState.On)
-    elif GetEventFlag(1042369317) and not GetEventFlag(1042369330):
+    elif GetEventFlag(1042369317) and not GetEventFlag(1042362714) and not GetEventFlag(1042369330):
         """State 8"""
         SetEventFlag(1042369333, FlagState.On)
-    elif (GetEventFlag(1042369330) and not GetEventFlag(1042369331) and (GetEventFlag(76200) or GetEventFlag(76201)
+    elif (GetEventFlag(1042369330) and not GetEventFlag(1042362714) and not GetEventFlag(1042369331)
+          and (GetEventFlag(76200) or GetEventFlag(76201)
           or GetEventFlag(76202) or GetEventFlag(76203) or GetEventFlag(76244))):
         """State 9"""
         SetEventFlag(1042369334, FlagState.On)
