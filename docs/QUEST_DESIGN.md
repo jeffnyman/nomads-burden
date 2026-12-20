@@ -206,7 +206,7 @@ Either version of the reunion sends him to the door. You can also change columns
 | Leyndell to the reunion | You enter the Shunning-Grounds after the well conversation (`11009307`), through event `35003713` | Event recovered, arguments inferred |
 | Reunion to praying | You come within 22 m of the Three Fingers' door after his speech, through event `35003714` | Recovered, apart from the area |
 | Praying to dying | You've heard the prayer, then the world reloads | Invented |
-| Liurnia or Leyndell straight to the reunion | The capital has burned | Invented |
+| Liurnia or Leyndell straight to the reunion | The capital has burned (flag `118`). From Liurnia he still has to tell you he's packing up first | Invented |
 | Dying to dead | He finishes speaking (`35009270`), through event `35003715` | Event recovered, arguments inferred |
 
 Two inventions in the six moves of the normal path, plus one invented fallback for a burned capital. I can live with that.
@@ -244,5 +244,5 @@ The reasoning behind each settled item, including the options I turned down, is 
 1. **The Elleh exit.** Settled: opt-in, as proposed above. See [DECISIONS.md](DECISIONS.md).
 2. **The praying exit.** Settled: a reload after you've heard the prayer, as proposed above.
 3. **The gift.** Settled: a Larval Tear replaces the Glowstone.
-4. **The burned capital.** Settled: once the capital has burned, the Leyndell stage is skipped and he goes straight to the reunion.
+4. **The burned capital.** Settled and built: once the capital has burned (flag `118`), the Leyndell stage is skipped and he goes straight to the reunion.
 5. **Positions.** Where he stands in all three places, and where the two letters are. That's the next milestone, and it needs eyes on the game.
