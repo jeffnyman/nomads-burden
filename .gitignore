@@ -5,6 +5,7 @@ dumps/
 # Local modding binaries & compiled mod output
 tools/
 mod/
+dist/
 
 # FromSoftware binary archives & map files (keep only text sources in Git)
 *.dcx
