@@ -110,6 +110,14 @@ me3 launch --game eldenring --package "$Repo\mod" --savefile NomadsBurden.sl2
 
 The build includes a changed `regulation.bin`, which me3 picks up from the same folder. `--savefile` keeps the mod on its own save file, away from your real one. me3 blocks online play by default. Leave it that way, and never take a modded save online.
 
+### 5. Package It (Optional)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\package.ps1 -GameDir $Game -ToolsDir $Tools
+```
+
+This runs a normal build and packs the result into `dist\NomadsBurden-<version>.zip`, with a me3 profile, a launcher, and a readme for whoever unzips it. The zip is tied to the game version it was built from, and the readme inside says which.
+
 ## How the Sources Are Laid Out
 
 ```
@@ -122,6 +130,8 @@ src/
 docs/             The audit, the design, the decisions, the flags.
 scripts/          One-off helpers from the audit.
 build.ps1         Merges src into the vanilla files and compiles the lot into mod/.
+package.ps1       Builds, then packs mod/ with a me3 profile, a launcher, and a readme into dist/.
+package/          The profile, launcher, and readme that go into that zip.
 ```
 
 No game files are in this repo, and none should be. Where a source file replaces one of the game's own events or routines, that one piece appears here with the changes in it. Everything else stays on your disk.
