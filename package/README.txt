@@ -12,7 +12,7 @@ BEFORE YOU PLAY
   from source instead, which works against whatever version you have.
 
 - Play offline, on a save file of its own, and never take that save online.
-  The launcher in this folder does both for you.
+  The command under INSTALLING does both for you.
 
 - Don't remove the mod partway through the quest. Once Kale has left the
   Church of Elleh, the unmodded game has nowhere to put him, so on that save
@@ -31,15 +31,20 @@ INSTALLING
 
 2. Unzip this folder anywhere you like. Keep its contents together.
 
-3. Double-click play-nomads-burden.cmd.
+3. Open the unzipped folder in File Explorer, click the address bar, type
+   cmd and press Enter. A command prompt opens in that folder.
 
-Nothing is copied into your game folder. To stop using the mod, start the
+4. Paste this line and press Enter:
+
+   me3 launch --game eldenring --profile nomads-burden.me3 --savefile NomadsBurden.sl2
+
+That's also how you start it every time after. Nothing is copied into your game folder. To stop using the mod, start the
 game the normal way.
 
 
 YOUR SAVE
 
-The launcher uses a save file called NomadsBurden.sl2, separate from your
+That command uses a save file called NomadsBurden.sl2, separate from your
 real one. The first time, that file doesn't exist, so the game starts you
 with no characters.
 
@@ -64,7 +69,6 @@ WHAT'S IN HERE
 
 mod\                    The mod's files, loaded by me3.
 nomads-burden.me3       The me3 profile that points at them.
-play-nomads-burden.cmd  The launcher.
 LICENSE.txt             MIT, for my own work. Elden Ring belongs to
                         FromSoftware and Bandai Namco.
 CHANGELOG.txt           What changed in each version.
