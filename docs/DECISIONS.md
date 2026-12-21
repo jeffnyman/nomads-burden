@@ -102,7 +102,7 @@ A throws away the ending for a player who did nothing wrong. C invents the most 
 
 **Built.** The flag is `118`: the game's own "Erdtree in flames" event sets it at the moment it swaps Leyndell for the Ashen Capital. With it on, event `4719` sends a Kalé who is in Leyndell straight to the reunion, and a Kalé who packs up in Liurnia passes through the Leyndell stage and out of it in the same breath. A small event in the Shunning-Grounds (`35003718`) asks `4719` to look again whenever you arrive down there.
 
-One thing I still haven't verified: whether the Shunning-Grounds can be entered for the first time after the burn, or only by traveling to a site of grace found earlier. If it's the second, B still helps anyone who'd already been down there.
+The Shunning-Grounds can still be entered on foot after the burn, so this works for a player who has never been down there. There's an open hole in the Ashen Capital, southwest of the Leyndell, Capital of Ash site of grace, toward the dragon's corpse. I dropped into it on a burned-capital save and the game announced the Subterranean Shunning-Grounds. What I didn't do is walk from there all the way to Kalé: the place is crawling with things that killed me first.
 
 ## 5. Where Kalé Stands in Liurnia, Given Patches
 
