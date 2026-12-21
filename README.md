@@ -21,7 +21,15 @@ Working in the game today:
 - His prayer at the Three Fingers' door, and his death there.
 - If you burn the Erdtree before he's done in Leyndell, he skips that stage and goes straight under the capital.
 
-Two things worth knowing before you go looking for him:
+Things worth knowing before you play:
+
+- Play offline, on a save file of its own, and never take that save online.
+- Don't remove the mod partway through the quest. Once Kalé has left the Church of Elleh, the unmodded game has nowhere to put him, so on that save he and his shop would simply be gone.
+- It's built against one version of the game. After a game patch, build it again.
+- It replaces `regulation.bin` and the game's common event script, which most large mods replace too. It won't sit alongside them without a merge.
+- English only for now. The menu labels I had to add exist only in the English text files, and I haven't checked the other languages.
+
+And two about the quest itself:
 
 - He takes his time at Elleh. Each of his topics there waits for you to rest and come back, and he won't talk about leaving until you've found a site of grace in Liurnia.
 - The way down to where he ends up is behind the altar in the Cathedral of the Forsaken, and the game keeps that sealed until you've beaten Morgott. That's the game's rule, not mine.
@@ -37,7 +45,7 @@ This matters more to me than anything else here, so it's written down in detail:
 
 ## Building It Yourself
 
-There's no download yet. To try it, you build it from your own copy of the game. This repo holds only what the mod changes, and the build merges that into the game's own scripts, so those have to be unpacked and decompiled on your machine first.
+There's no ready-made download yet. Releases are source only for now, so to try it, you build it from your own copy of the game. This repo holds only what the mod changes, and the build merges that into the game's own scripts, so those have to be unpacked and decompiled on your machine first.
 
 Everything here is Windows and PowerShell.
 
@@ -117,3 +125,11 @@ build.ps1         Merges src into the vanilla files and compiles the lot into mo
 ```
 
 No game files are in this repo, and none should be. Where a source file replaces one of the game's own events or routines, that one piece appears here with the changes in it. Everything else stays on your disk.
+
+## License
+
+My own work here, meaning the build script, the changes under `src/`, and the docs, is under the [MIT License](LICENSE). Take it, fix it, carry it on. That's the whole point of doing this in the open.
+
+The license can't cover what isn't mine. Elden Ring, its text, its voices, and its scripts belong to FromSoftware and Bandai Namco, including the pieces of their scripts that show up in these files with my changes in them.
+
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
