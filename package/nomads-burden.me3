@@ -1,0 +1,13 @@
+profileVersion = "v1"
+natives = []
+
+[[supports]]
+game = "eldenring"
+
+[[packages]]
+enabled = true
+path = "mod"
+load_after = []
+load_before = []
+
+[debug_properties]
