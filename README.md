@@ -43,9 +43,15 @@ This matters more to me than anything else here, so it's written down in detail:
 - [docs/DECISIONS.md](docs/DECISIONS.md): the choices I had to make where nothing survives, and the options I turned down.
 - [docs/EVENT_FLAGS.md](docs/EVENT_FLAGS.md): every event flag the quest uses.
 
+## Downloading It
+
+The built mod is on Nexus Mods: [Nomad's Burden](https://www.nexusmods.com/eldenring/mods/12028). Unzip it and follow the readme inside. You need [me3](https://me3.help), and the same version of the game the download was built from, which the page and the readme both state.
+
+If your game is a different version, or you want to see how it's put together, build it yourself.
+
 ## Building It Yourself
 
-There's no ready-made download yet. Releases are source only for now, so to try it, you build it from your own copy of the game. This repo holds only what the mod changes, and the build merges that into the game's own scripts, so those have to be unpacked and decompiled on your machine first.
+If you'd rather just play it, there's a ready-made download below. To build it, you start from your own copy of the game. This repo holds only what the mod changes, and the build merges that into the game's own scripts, so those have to be unpacked and decompiled on your machine first.
 
 Everything here is Windows and PowerShell.
 
@@ -116,7 +122,7 @@ The build includes a changed `regulation.bin`, which me3 picks up from the same 
 powershell -ExecutionPolicy Bypass -File .\package.ps1 -GameDir $Game -ToolsDir $Tools
 ```
 
-This runs a normal build and packs the result into `dist\NomadsBurden-<version>.zip`, with a me3 profile, a launcher, and a readme for whoever unzips it. The zip is tied to the game version it was built from, and the readme inside says which.
+This runs a normal build and packs the result into `dist\NomadsBurden-<version>.zip`, with a me3 profile and a readme for whoever unzips it. The zip is tied to the game version it was built from, and the readme inside says which.
 
 ## How the Sources Are Laid Out
 
@@ -130,8 +136,8 @@ src/
 docs/             The audit, the design, the decisions, the flags.
 scripts/          One-off helpers from the audit.
 build.ps1         Merges src into the vanilla files and compiles the lot into mod/.
-package.ps1       Builds, then packs mod/ with a me3 profile, a launcher, and a readme into dist/.
-package/          The profile, launcher, and readme that go into that zip.
+package.ps1       Builds, then packs mod/ with a me3 profile and a readme into dist/.
+package/          The profile and readme that go into that zip.
 ```
 
 No game files are in this repo, and none should be. Where a source file replaces one of the game's own events or routines, that one piece appears here with the changes in it. Everything else stays on your disk.

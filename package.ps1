@@ -4,12 +4,16 @@
 
 .DESCRIPTION
     Runs build.ps1 as a normal build (never a test build), then gathers the
-    result with a me3 profile, a launcher, and a readme into
+    result with a me3 profile and a readme into
     dist\NomadsBurden-<version>.zip.
 
     The version comes from the first entry in CHANGELOG.md unless you pass
     one. The zip holds modified copies of the game's own files, which is why
     dist\ is ignored by Git and never goes in the repo.
+
+    There is deliberately no launcher script in the zip. A batch file that
+    starts another program is exactly what virus scanners on download sites
+    flag, so the readme gives the one command to paste instead.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File .\package.ps1
@@ -55,7 +59,6 @@ New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
 Copy-Item -Recurse -LiteralPath $ModDir -Destination "$stage\mod"
 Copy-Item -LiteralPath "$PackageSrc\nomads-burden.me3"      -Destination $stage
-Copy-Item -LiteralPath "$PackageSrc\play-nomads-burden.cmd" -Destination $stage
 Copy-Item -LiteralPath "$PSScriptRoot\LICENSE"               -Destination "$stage\LICENSE.txt"
 Copy-Item -LiteralPath "$PSScriptRoot\CHANGELOG.md"          -Destination "$stage\CHANGELOG.txt"
 
