@@ -11,8 +11,9 @@ BEFORE YOU PLAY
   your game is a different version, don't use this download. Build the mod
   from source instead, which works against whatever version you have.
 
-- Play offline, on a save file of its own, and never take that save online.
-  The command under INSTALLING does both for you.
+- Play offline, and never take a save that has run the mod online. me3
+  keeps the game offline for you. Which save file to use is your choice:
+  see YOUR SAVE below.
 
 - Don't remove the mod partway through the quest. Once Kale has left the
   Church of Elleh, the unmodded game has nowhere to put him, so on that save
@@ -38,19 +39,37 @@ INSTALLING
 
    me3 launch --game eldenring --profile nomads-burden.me3 --savefile NomadsBurden.sl2
 
-That's also how you start it every time after. Nothing is copied into your game folder. To stop using the mod, start the
-game the normal way.
+That's also how you start it every time after. Nothing is copied into your
+game folder. To stop using the mod, start the game the normal way.
 
 
 YOUR SAVE
 
-That command uses a save file called NomadsBurden.sl2, separate from your
-real one. The first time, that file doesn't exist, so the game starts you
-with no characters.
+You don't have to point the mod at any particular save. The last part of
+that command, --savefile NomadsBurden.sl2, is optional, and there are two
+ways to play.
 
-To bring a character along, copy your real save and rename the copy. Saves
-live in %APPDATA%\EldenRing\<a long number>\. Copy ER0000.sl2, and name the
-copy NomadsBurden.sl2. Your original is never touched.
+A save of its own (what the command above does). The game uses a save file
+called NomadsBurden.sl2, separate from your real one. The first time, that
+file doesn't exist, so the game starts you with no characters and default
+settings. To bring your characters and settings along, copy your real save
+and rename the copy: saves live in %APPDATA%\EldenRing\<a long number>\.
+Copy ER0000.sl2, and name the copy NomadsBurden.sl2. Your original is never
+touched. This is the safe way, and the one I'd pick.
+
+Your normal save. Leave the last part off:
+
+   me3 launch --game eldenring --profile nomads-burden.me3
+
+The game opens on your usual save, with your characters and settings. Start
+a new character or carry on with one you have. If you do this:
+
+- Back up ER0000.sl2 first.
+- Only the characters you play with the mod are affected. Quest progress is
+  kept per character.
+- Once Kale has left the Church of Elleh for a character, always start that
+  character through me3. In the unmodded game he'd be gone for it.
+- Keep that character offline, in the unmodded game too.
 
 
 FINDING THE QUEST
