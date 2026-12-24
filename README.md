@@ -23,7 +23,7 @@ Working in the game today:
 
 Things worth knowing before you play:
 
-- Play offline, on a save file of its own, and never take that save online.
+- Play offline, and never take a save that has run the mod online. A save file of its own is the safe way to do that, though it isn't required.
 - Don't remove the mod partway through the quest. Once Kalé has left the Church of Elleh, the unmodded game has nowhere to put him, so on that save he and his shop would simply be gone.
 - It's built against one version of the game. After a game patch, build it again.
 - It replaces `regulation.bin` and the game's common event script, which most large mods replace too. It won't sit alongside them without a merge.
@@ -114,7 +114,9 @@ Add `-Test` to include a couple of test shortcuts: in Liurnia and Leyndell, Kal�
 me3 launch --game eldenring --package "$Repo\mod" --savefile NomadsBurden.sl2
 ```
 
-The build includes a changed `regulation.bin`, which me3 picks up from the same folder. `--savefile` keeps the mod on its own save file, away from your real one. me3 blocks online play by default. Leave it that way, and never take a modded save online.
+The build includes a changed `regulation.bin`, which me3 picks up from the same folder. me3 blocks online play by default. Leave it that way, and never take a modded save online.
+
+`--savefile` keeps the mod on its own save file, away from your real one. It's optional: leave it off and the game opens on your normal save, with your characters and settings. If you go that way, back up `ER0000.sl2` first, and remember that a character whose Kalé has left Elleh needs the mod from then on.
 
 ### 5. Package It (Optional)
 
